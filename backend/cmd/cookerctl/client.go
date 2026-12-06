@@ -1,6 +1,6 @@
 // Command cookerctl is a kubectl-style CLI for driving a Cooker server
 // over its REST API with an API token. It covers the core automation
-// loop: list / export / import / run pipelines and follow runs.
+// loop: discover presets, create and run pipelines, and follow runs.
 //
 // See docs/user-guide/guides/cli.md for the install and usage guide.
 package main
@@ -13,10 +13,12 @@ import (
 	"fmt"
 	"io"
 	"net/http"
+	"net/url"
 	"strings"
 	"time"
 
 	"github.com/santapong/cooker/internal/model"
+	"github.com/santapong/cooker/internal/templates"
 )
 
 // errUnauthorized is returned (wrapped) whenever the server answers 401.
@@ -78,6 +80,23 @@ type stageLogs struct {
 // idempotency key the server replays on (internal/server/middleware_idempotency.go).
 type runOptions struct {
 	idempotencyKey string
+}
+
+type presetSummary struct {
+	ID          string `json:"id"`
+	Name        string `json:"name"`
+	Category    string `json:"category,omitempty"`
+	Description string `json:"description,omitempty"`
+}
+
+type createFromPresetRequest struct {
+	Name        string `json:"name"`
+	Description string `json:"description,omitempty"`
+}
+
+type createFromPresetResponse struct {
+	TemplateID string         `json:"templateId"`
+	Pipeline   model.Pipeline `json:"pipeline"`
 }
 
 // do issues an authenticated request. body, when non-nil, is sent with
@@ -168,6 +187,28 @@ func (c *client) GetPipeline(ctx context.Context, id string) (model.Pipeline, er
 	var p model.Pipeline
 	err := c.do(ctx, http.MethodGet, "/api/v1/pipelines/"+id, "", nil, nil, &p)
 	return p, err
+}
+
+func (c *client) ListPresets(ctx context.Context) ([]presetSummary, error) {
+	presets := []presetSummary{}
+	err := c.do(ctx, http.MethodGet, "/api/v1/templates", "", nil, nil, &presets)
+	return presets, err
+}
+
+func (c *client) GetPreset(ctx context.Context, id string) (templates.Template, error) {
+	var preset templates.Template
+	err := c.do(ctx, http.MethodGet, "/api/v1/templates/"+url.PathEscape(id), "", nil, nil, &preset)
+	return preset, err
+}
+
+func (c *client) CreateFromPreset(ctx context.Context, id string, input createFromPresetRequest) (createFromPresetResponse, error) {
+	var result createFromPresetResponse
+	body, err := json.Marshal(input)
+	if err != nil {
+		return result, fmt.Errorf("encode pipeline request: %w", err)
+	}
+	err = c.do(ctx, http.MethodPost, "/api/v1/pipelines/from-template/"+url.PathEscape(id), "application/json", body, nil, &result)
+	return result, err
 }
 
 // ExportPipeline returns the pipeline-as-code YAML document for id. The

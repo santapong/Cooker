@@ -12,6 +12,8 @@ export const pipelineApi = {
   list: (page?: PageParams) => get<Pipeline[]>(`/pipelines${pageQuery(page)}`),
   get: (id: string) => get<Pipeline>(`/pipelines/${id}`),
   create: (data: Partial<Pipeline>) => post<Pipeline>('/pipelines', data),
+  createFromPreset: (id: string, name: string) =>
+    post<{ templateId: string; pipeline: Pipeline }>(`/pipelines/from-template/${encodeURIComponent(id)}`, { name }),
   update: (id: string, data: Pipeline) => put<Pipeline>(`/pipelines/${id}`, data),
   delete: (id: string) => del(`/pipelines/${id}`),
   validate: (id: string) => post<{ valid: boolean; errors: string[] }>(`/pipelines/${id}/validate`),

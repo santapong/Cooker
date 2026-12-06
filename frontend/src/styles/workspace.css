@@ -18,6 +18,12 @@
 .workspace-eyebrow{font:10px var(--font-mono);letter-spacing:.09em;text-transform:uppercase;color:var(--ember);margin-bottom:12px}
 .workspace-note{font-size:12px;line-height:1.7;color:var(--ink-3)}
 .workspace-actions{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.shell .pipeline-start-form select.input{appearance:auto;background-image:none}
+.pipeline-preset-preview{display:grid;gap:10px;padding:16px;border:1px solid var(--line);border-radius:10px;background:var(--hull-1);overflow-wrap:anywhere}
+.pipeline-preset-heading{display:flex;align-items:baseline;gap:8px 16px;flex-wrap:wrap}
+.pipeline-preset-preview p,.pipeline-preset-heading code{font-size:13px;color:var(--ink-2)}
+.pipeline-preset-steps{display:flex;gap:8px;flex-wrap:wrap;list-style:none;margin:0;padding:0}
+.pipeline-preset-steps li{min-width:0;border:1px solid var(--line-strong);border-radius:6px;padding:5px 8px;font-size:12px;color:var(--ink-1)}
 .workspace-stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}
 .workspace-stat{padding:22px 24px;border:1px solid var(--line);border-radius:12px;background:var(--hull-1)}
 .workspace-stat strong{display:block;font-size:28px;margin:10px 0 4px}.workspace-stat span{font-size:12px;color:var(--ink-2)}

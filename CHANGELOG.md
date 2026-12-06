@@ -7,6 +7,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Pipeline workspace — v0.3.0 integration checkpoint (7 December 2026)
+
+- Use a shared preset catalog for the developer UI, API, and `cookerctl`. The built-in presets cover an image build and publication after approval.
+- Open new definitions in the editor for review. Use a separate run action when the pipeline is ready.
+- Document the pipeline scope for agents in [AGENTS.md](AGENTS.md). This checkpoint uses the `develop` integration line. Provider acceptance and artifact publication have separate release gates.
+
 ### Added — reviewed GitHub Compose deployments (6 September 2026)
 
 - Five-step import flow: repository, Compose files, preview, destination and

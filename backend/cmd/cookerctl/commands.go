@@ -19,7 +19,7 @@ import (
 
 // clientVersion is the cookerctl build version. Overridable at build time
 // via -ldflags "-X main.clientVersion=v1.2.3" to mirror the server binary.
-var clientVersion = "v0.1.0-dev"
+var clientVersion = "v0.3.0-dev"
 
 // pollInterval is how often `run --follow` re-reads the run status over
 // REST. ~2s keeps the transition feed responsive without hammering the
@@ -36,6 +36,9 @@ Usage:
 Commands:
   version                                 Print client version and the server's
   pipelines list                          List pipelines
+  pipelines presets                       List available pipeline presets
+  pipelines preset <id>                   Inspect a preset's stages and configuration
+  pipelines from-preset <id> --name NAME  Create a pipeline from a preset
   pipelines export <id> [-o file]         Export a pipeline as YAML (stdout or file)
   pipelines import -f <file.yaml>          Import a pipeline from YAML; prints the new id
   pipelines run <id> [--follow]           Trigger a run; --follow polls status to completion
@@ -46,7 +49,7 @@ Commands:
 Global flags:
   --server URL    Cooker base URL (default $COOKER_URL or http://localhost:8080)
   --token TOKEN   API token (prefer the COOKER_TOKEN env var; never logged)
-  --json          Machine-readable JSON output (list/get commands)
+  --json          Machine-readable JSON output where supported
 
 Environment:
   COOKER_URL      Default server base URL
@@ -176,13 +179,19 @@ func cmdVersion(ctx context.Context, cfg globalConfig, stdout, stderr io.Writer)
 
 func dispatchPipelines(ctx context.Context, cfg globalConfig, args []string, stdout, stderr io.Writer) int {
 	if len(args) == 0 {
-		fmt.Fprintln(stderr, "error: pipelines requires a subcommand: list | export | import | run")
+		fmt.Fprintln(stderr, "error: pipelines requires a subcommand: list | presets | preset | from-preset | export | import | run")
 		return 2
 	}
 	sub, rest := args[0], args[1:]
 	switch sub {
 	case "list":
 		return cmdPipelinesList(ctx, cfg, stdout, stderr)
+	case "presets":
+		return cmdPipelinesPresets(ctx, cfg, rest, stdout, stderr)
+	case "preset":
+		return cmdPipelinesPreset(ctx, cfg, rest, stdout, stderr)
+	case "from-preset":
+		return cmdPipelinesFromPreset(ctx, cfg, rest, stdout, stderr)
 	case "export":
 		return cmdPipelinesExport(ctx, cfg, rest, stdout, stderr)
 	case "import":

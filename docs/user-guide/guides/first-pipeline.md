@@ -6,6 +6,19 @@ Prerequisites: Cooker running (see [Quickstart](../getting-started/quickstart.md
 
 If all you want is "deploy on push", an [App](../concepts/apps.md) is faster. Pipelines are for when you need control over the DAG shape.
 
+## Start from a preset
+
+In **Pipelines**, choose **New pipeline**, enter a name, and select a starting point. The form shows the preset ID and the steps it adds.
+
+| Preset | What to configure |
+|---|---|
+| **Build an image** | Select the source repository, then check the Dockerfile path and image tag. |
+| **Review and publish** | Select the source repository, set the image and registry, and confirm who can approve publication. The Push step waits for approval. |
+
+**Create pipeline** opens the graph editor. Review its settings before you start a run. For scripts and agents, [use the same preset catalog from `cookerctl`](cli.md).
+
+Choose **Blank pipeline** to follow the full Kubernetes example below.
+
 ## Step 1 — Create the Environment
 
 You need somewhere to deploy. Go to **Environments -> New** and fill:
@@ -34,7 +47,7 @@ For UAT, the bundled registry is on `registry:5000` (no auth). For real registri
 
 ## Step 3 — Create the Pipeline
 
-Go to **Pipelines -> New** and name it (e.g. `hello-world`). The editor opens with a blank canvas.
+Go to **Pipelines → New pipeline**, enter a name such as `hello-world`, select **Blank pipeline**, and choose **Create pipeline**.
 
 Drag a **Build** node from the toolbar onto the canvas. The slide-out config panel opens.
 

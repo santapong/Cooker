@@ -108,18 +108,26 @@ func (h *Handler) CreatePipeline(c *gin.Context) {
 // for having populated p's authored fields; this overwrites any
 // client-supplied ID/timestamps/version.
 func (h *Handler) createPipeline(c *gin.Context, p *model.Pipeline) {
+	if h.saveNewPipeline(c, p) {
+		c.JSON(http.StatusCreated, p)
+	}
+}
+
+// saveNewPipeline also serves preset creation, which returns a template ID
+// alongside the newly created pipeline.
+func (h *Handler) saveNewPipeline(c *gin.Context, p *model.Pipeline) bool {
 	if err := validatePipelineInput(p); err != nil {
 		c.JSON(http.StatusBadRequest, gin.H{"error": err.Error()})
-		return
+		return false
 	}
 	if err := service.ValidatePipelineRuntimeEnvironments(c.Request.Context(), h.Store.Environments, p); err != nil {
 		c.JSON(http.StatusBadRequest, gin.H{"error": err.Error()})
-		return
+		return false
 	}
 
 	if dagErrs := service.ValidatePipelineDAG(p); len(dagErrs) > 0 {
 		c.JSON(http.StatusBadRequest, gin.H{"valid": false, "errors": dagErrs})
-		return
+		return false
 	}
 
 	p.ID = uuid.New().String()
@@ -136,9 +144,9 @@ func (h *Handler) createPipeline(c *gin.Context, p *model.Pipeline) {
 
 	if err := h.Store.Pipelines.Create(c.Request.Context(), p); err != nil {
 		c.JSON(http.StatusInternalServerError, gin.H{"error": err.Error()})
-		return
+		return false
 	}
-	c.JSON(http.StatusCreated, p)
+	return true
 }
 
 func (h *Handler) GetPipeline(c *gin.Context) {
