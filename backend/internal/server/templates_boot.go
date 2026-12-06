@@ -11,12 +11,9 @@ import (
 	"github.com/santapong/cooker/internal/templates"
 )
 
-// bootTemplates wires the Phase-2 pipeline-template catalog. Returns
-// nil when DATABASE_URL is empty (memory-store dev mode) so the
-// /templates endpoints respond 503 — same pattern as the secrets
-// manager. The returned *sql.DB lifecycle is owned by the caller; we
-// share the jobqueue's DB when it's been opened, otherwise we open a
-// dedicated tiny pool.
+// bootTemplates wires the optional installation template store. In memory
+// mode the catalog still serves the built-in presets. The returned *sql.DB
+// is owned by the caller. Use the job queue's pool when available.
 func bootTemplates(ctx context.Context, cfg *config.Config, jobDeps *jobQueueDeps) (templates.Store, *sql.DB, error) {
 	if cfg.DatabaseURL == "" {
 		slog.Info("templates: disabled (no DATABASE_URL)")

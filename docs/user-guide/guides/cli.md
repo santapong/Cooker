@@ -2,11 +2,8 @@
 
 `cookerctl` is a single-binary command-line client for a Cooker server. It
 talks to the same REST API the web UI uses, authenticated with an
-[API token](#1-create-an-api-token), and covers the core automation loop:
-list, export, import, and run pipelines, and follow a run to completion.
-
-It is the scripting and CI-of-CI entry point — anything you can do by hand
-in the Pipelines UI, you can wire into a shell script or a CI job.
+[API token](#1-create-an-api-token). Use it to browse presets, create,
+export, import and run pipelines, and follow a run to completion.
 
 ## Install
 
@@ -73,6 +70,31 @@ If a request comes back `401`, the CLI prints a hint pointing you back to
 
 ## 3. The core loop
 
+### Create from a pipeline preset
+
+Use the same preset catalog as the Pipelines UI. List the available
+presets, inspect one, then create a pipeline when you have picked a name.
+Creation requires an operator or admin token and returns a new pipeline ID.
+You can then review and configure the stages in the editor before running it.
+
+```bash
+cookerctl pipelines presets
+cookerctl pipelines preset build-image
+cookerctl pipelines from-preset build-image --name "Build checkout"
+```
+
+To use presets in a script or an AI tool, put `--json` before `pipelines`.
+The list returns metadata, inspection includes the preset definition in
+`schema`, and creation returns the chosen `templateId` and the new
+`pipeline`. Each successful creation returns a fresh ID. After a transport
+error, list pipelines to check whether a prior creation succeeded.
+
+```bash
+cookerctl --json pipelines presets | jq -r '.[].id'
+cookerctl --json pipelines preset build-image | jq '.schema.stages'
+cookerctl --json pipelines from-preset build-image --name "Build checkout" | jq -r '.pipeline.id'
+```
+
 ### List pipelines
 
 ```bash
@@ -87,7 +109,7 @@ ID                                    NAME     STAGES  VERSION  UPDATED
 Add `--json` to any list/get command for machine-readable output:
 
 ```bash
-cookerctl pipelines list --json | jq -r '.[].id'
+cookerctl --json pipelines list | jq -r '.[].id'
 ```
 
 ### Export a pipeline to YAML
@@ -190,7 +212,7 @@ result — the whole loop in four lines:
 export COOKER_URL=https://cooker.example.com
 export COOKER_TOKEN=$CI_COOKER_TOKEN          # injected as a CI secret
 
-PID=$(cookerctl pipelines import -f release.cooker.yaml --json | jq -r .id)
+PID=$(cookerctl --json pipelines import -f release.cooker.yaml | jq -r .id)
 cookerctl pipelines run "$PID" --follow         # exits non-zero if the run fails
 ```
 

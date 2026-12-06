@@ -112,8 +112,7 @@ func (s *Server) registerRoutes() {
 		pipelines.POST("/from-template/:id", writeRole, h.CreatePipelineFromTemplate)
 	}
 
-	// Phase-2 / F4 templates catalog. Read endpoints are available to
-	// any authenticated user; the gallery view is metadata only.
+	// The preset catalog is readable by any authenticated user.
 	templates := api.Group("/templates")
 	{
 		templates.GET("", h.ListTemplates)

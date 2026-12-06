@@ -325,6 +325,7 @@ paths:
     parameters:
       - $ref: "#/components/parameters/PathId"
     post:
+      operationId: validatePipeline
       summary: Validate a pipeline DAG (cycle/type check)
       tags: [pipelines]
       responses:
@@ -338,17 +339,42 @@ paths:
     parameters:
       - $ref: "#/components/parameters/PathId"
     post:
-      summary: Create a pipeline from a catalog template
+      operationId: createPipelineFromPreset
+      summary: Create a pipeline from a preset
+      description: Creates a new pipeline definition with fresh IDs. Start a run separately.
       tags: [pipelines, templates]
       x-required-role: operator
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/CreatePipelineFromPresetRequest" }
+            example:
+              name: Build checkout
       responses:
         "201":
           description: Created pipeline
           content:
             application/json:
-              schema: { $ref: "#/components/schemas/Pipeline" }
+              schema: { $ref: "#/components/schemas/CreatePipelineFromPresetResponse" }
+        "400":
+          description: Invalid request or pipeline definition
+          content:
+            application/json:
+              schema:
+                oneOf:
+                  - $ref: "#/components/schemas/Error"
+                    required: [error]
+                  - $ref: "#/components/schemas/ValidationResult"
+                    required: [valid, errors]
+        "401": { $ref: "#/components/responses/Unauthorized" }
         "403": { $ref: "#/components/responses/Forbidden" }
         "404": { $ref: "#/components/responses/NotFound" }
+        "502":
+          description: The catalog definition cannot be decoded as a pipeline
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Error" }
   /api/v1/pipelines/import:
     post:
       summary: Import a pipeline from a YAML document (pipeline-as-code)
@@ -1286,18 +1312,32 @@ paths:
   # ------------------------------------------------------------ templates
   /api/v1/templates:
     get:
-      summary: List pipeline templates
+      operationId: listPipelinePresets
+      summary: List available pipeline presets
       tags: [templates]
       responses:
-        "200": { description: Array of templates }
+        "200":
+          description: Built-in and enabled custom presets
+          content:
+            application/json:
+              schema:
+                type: array
+                items: { $ref: "#/components/schemas/PipelinePreset" }
+        "401": { $ref: "#/components/responses/Unauthorized" }
   /api/v1/templates/{id}:
     parameters:
       - $ref: "#/components/parameters/PathId"
     get:
-      summary: Get a template
+      operationId: getPipelinePreset
+      summary: Get a pipeline preset and its definition
       tags: [templates]
       responses:
-        "200": { description: A template }
+        "200":
+          description: The preset and its pipeline definition
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/PipelinePreset" }
+        "401": { $ref: "#/components/responses/Unauthorized" }
         "404": { $ref: "#/components/responses/NotFound" }
 
   # ------------------------------------------------------------- settings
@@ -1763,6 +1803,36 @@ components:
         edges:
           type: array
           items: { $ref: "#/components/schemas/Edge" }
+    PipelinePreset:
+      type: object
+      required: [id, name, schema, enabled, createdAt, updatedAt]
+      properties:
+        id: { type: string, example: build-image }
+        name: { type: string }
+        description: { type: string }
+        category: { type: string }
+        schema:
+          $ref: "#/components/schemas/Pipeline"
+          description: Pipeline definition used to create a new pipeline.
+        iconUrl: { type: string }
+        enabled: { type: boolean }
+        createdAt: { type: string, format: date-time }
+        updatedAt: { type: string, format: date-time }
+    CreatePipelineFromPresetRequest:
+      type: object
+      required: [name]
+      properties:
+        name: { type: string, minLength: 1, maxLength: 255 }
+        description:
+          type: string
+          maxLength: 2000
+          description: Description override. An empty value uses the preset's description.
+    CreatePipelineFromPresetResponse:
+      type: object
+      required: [templateId, pipeline]
+      properties:
+        templateId: { type: string }
+        pipeline: { $ref: "#/components/schemas/Pipeline" }
     Stage:
       type: object
       properties:

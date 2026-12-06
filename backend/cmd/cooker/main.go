@@ -38,7 +38,7 @@ import (
 // Defaults are "dev" so the binary still reports something useful
 // when built without ldflags (e.g. `go run ./cmd/cooker`).
 var (
-	version = "v0.1.0-dev"
+	version = "v0.3.0-dev"
 	commit  = "none"
 	date    = "unknown"
 )
