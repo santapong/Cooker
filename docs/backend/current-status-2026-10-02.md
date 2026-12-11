@@ -182,7 +182,7 @@ The isolated 807-file backend passed 2,466 default race cases, both vet profiles
 and a static build. The preceding 806-file freeze passed actual PostgreSQL
 registry/App 58, native 31 and lifecycle 77 scoped cases; the two later files guard retained-canary
 promotion and do not execute in those PG profiles. Original negative/harness
-failures remain in the [coherent evidence](/mnt/data/cooker-roadmap-20261002/coherent-source-registry/README.md).
+failures remain in the coherent evidence (`/mnt/data/cooker-roadmap-20261002/coherent-source-registry/README.md`).
 
 The source/registry UI baseline passed 299 unit cases and 18 owned Chromium cases.
 Its native Git rule/history extension passed 311 unit cases and 38 owned Chromium
@@ -192,7 +192,7 @@ passed44 policy tests,24 Chromium cases, zero-warning ten-file lint and both
 TS/build profiles. It covers role/quorum/freshness/response handling and retains
 four reproduced failures. Prior38 browser cases were not rerun. Full RunView HUD
 polish remains open at390px. See the
-[approval UI handoff](/mnt/data/cooker-roadmap-20261002/stage-approval-ui/frozen-v3/README.md).
+approval UI handoff (`/mnt/data/cooker-roadmap-20261002/stage-approval-ui/frozen-v3/README.md`).
 
 Subsequent capability metadata now respects scoped Docker/Compose transport;
 343 affected handler/server race cases and vet passed. A reproduced stage-approval
@@ -206,8 +206,8 @@ returns fixed summaries for stage-store failures. The earlier run-store lookup
 is still an open raw-error path; independent review also identified the final-vote
 commit-to-resolution interruption window. These source-reviewed findings need
 new executable reproductions and repairs, as recorded in the
-[backend approval review](/mnt/data/cooker-roadmap-20261002/coherent-source-registry/stage-approval/review-20261003/README.md). Exact prior check scopes are in the
-[stage approval record](/mnt/data/cooker-roadmap-20261002/coherent-source-registry/stage-approval/after-v2/verification.json).
+backend approval review (`/mnt/data/cooker-roadmap-20261002/coherent-source-registry/stage-approval/review-20261003/README.md`). Exact prior check scopes are in the
+stage approval record (`/mnt/data/cooker-roadmap-20261002/coherent-source-registry/stage-approval/after-v2/verification.json`).
 
 These later deltas are outside the earlier full-backend freeze. They do not prove
 whole-process loss, upgrade, hosted-provider or signed-in owner acceptance. The
@@ -221,14 +221,14 @@ Atomic final-vote resolution, legacy quorum recovery without invented identity,
 safe approval run lookup and persisted rejection/recovery responses passed1,320
 affected race cases, both vet profiles and static build.32 actual owned
 PostgreSQL cases passed;76 memory cases passed on a later test-only overlay.
-[Exact approval evidence](/mnt/data/cooker-roadmap-20261002/coherent-source-registry/stage-approval/atomic-resolution-20261003/README.md) retains all failures and scope boundaries.
+Exact approval evidence (`/mnt/data/cooker-roadmap-20261002/coherent-source-registry/stage-approval/atomic-resolution-20261003/README.md`) retains all failures and scope boundaries.
 
 The genuine manual App fixture now passes source checkout, BuildKit OCI,
 authenticated publication/pull, Docker health, RuntimeService observation and
 generation-bound redacted logs. Log rotation denies a new historic session;
 three receipt retries add no effects. The temporary checkout path found in a
 persisted graph is scrubbed only on its cloned ReviewOnly view.
-[Actual App acceptance](/mnt/data/cooker-roadmap-20261002/registry-authority/app-runtime/trial-bbae9ee4-c185-4842-a9a3-425efea14f54/acceptance.json) is an owned scratch/manual fixture, not hosted Git, automatic Dockerfile App
+Actual App acceptance (`/mnt/data/cooker-roadmap-20261002/registry-authority/app-runtime/trial-bbae9ee4-c185-4842-a9a3-425efea14f54/acceptance.json`) is an owned scratch/manual fixture, not hosted Git, automatic Dockerfile App
 triggers, private base pulls or complete worker restart. All trial resources
 were checked absent after exact ownership cleanup. Owner localhost4644 remains
 the earlier build and passed JSON/db readiness at20:58UTC. Full release gates

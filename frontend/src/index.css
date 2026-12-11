@@ -59,6 +59,7 @@ a {
   color: var(--ember);
   text-decoration: none;
 }
+p a,
 a:hover {
   text-decoration: underline;
   text-underline-offset: 3px;

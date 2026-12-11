@@ -28,7 +28,7 @@ The later [update-review checkpoint](M3-UPDATE-REVIEW-CHECKPOINT.md) adds server
 
 Source handoffs and risk/acceptance limits:
 
-- [Backend](/mnt/data/cooker-ecosystem-20261025/resume/m3-a-implementation.md)
-- [Cloud panel and frontend checks](/mnt/data/cooker-ecosystem-20261025/resume/m3-a-frontend.md)
-- [Backend and HTTP review](/mnt/data/cooker-ecosystem-20261025/resume/m3-a-review.md)
-- [ClickUp transfer verification](/mnt/data/cooker-ecosystem-20261025/resume/clickup-acceptance.json)
+- Backend (`/mnt/data/cooker-ecosystem-20261025/resume/m3-a-implementation.md`)
+- Cloud panel and frontend checks (`/mnt/data/cooker-ecosystem-20261025/resume/m3-a-frontend.md`)
+- Backend and HTTP review (`/mnt/data/cooker-ecosystem-20261025/resume/m3-a-review.md`)
+- ClickUp transfer verification (`/mnt/data/cooker-ecosystem-20261025/resume/clickup-acceptance.json`)

@@ -86,6 +86,10 @@ export async function mockApi(page: Page): Promise<void> {
   await page.route('**/api/v1/admin/notification-deliveries**', (route) => route.fulfill({ json: { items: [], total: 0, mode: 'Owned fixture; no messages sent', pendingSourceJobs: 0, pendingSourceRepairJobs: 0 } }));
   await page.route('**/api/v1/integrations/vercel', (route) => route.fulfill({ json: { connections: [], projects: [], deployments: [], syncIntervalSeconds: 120, historyLimit: 100 } }));
   await page.route('**/api/v1/integrations/vercel/landing', (route) => route.fulfill({ json: { artifact: { name: 'Cooker landing fixture', fileCount: 3, bytes: 4096, sha256: 'a'.repeat(64), previewUrl: '/landing-preview/' }, operations: [] } }));
+  await page.route('**/api/v1/integrations/vercel/landing/adoptions', (route) =>
+    route.request().method() === 'GET' ? route.fulfill({ json: { adoptions: [] } }) : route.fallback());
+  await page.route('**/api/v1/integrations/vercel/landing/update-reviews', (route) =>
+    route.request().method() === 'GET' ? route.fulfill({ json: { reviews: [] } }) : route.fallback());
   await page.route('**/api/v1/environments**', (route) => route.fulfill({ json: [] }));
   await page.route('**/api/v1/apps?*', (route) => route.fulfill({ json: [] }));
   await page.route('**/api/v1/catalog/apps?*', (route) => route.fulfill({ json: { items: [], total: 0, limit: 24, offset: 0, sources: [] } }));

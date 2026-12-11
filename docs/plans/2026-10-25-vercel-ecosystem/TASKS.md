@@ -36,7 +36,7 @@ Worker Done applies to the finite research/document/review deliverable only. Sou
 
 ## Resource follow-up
 
-[Resource tracking](RESOURCE-TRACKING.md):thread heartbeat PAUSED by the owner; no scheduled chat wake-ups; source-prepared tasks are Blocked until an admitted check starts. Inactive Neon metadata client source and9 fixture declarations are prepared, not executed or connected. [Neon source](</mnt/data/cooker-ecosystem-20261025/resource-followup/neon-source.md>) · [Current inputs](</mnt/data/cooker-ecosystem-20261025/resource-followup/SOURCE-MANIFEST.json>).
+[Resource tracking](RESOURCE-TRACKING.md):thread heartbeat PAUSED by the owner; no scheduled chat wake-ups; source-prepared tasks are Blocked until an admitted check starts. Inactive Neon metadata client source and9 fixture declarations are prepared, not executed or connected. Neon source (`/mnt/data/cooker-ecosystem-20261025/resource-followup/neon-source.md`) · Current inputs (`/mnt/data/cooker-ecosystem-20261025/resource-followup/SOURCE-MANIFEST.json`).
 
 
 ### Scoped verification —26October2026
@@ -48,7 +48,7 @@ Nine Neon top-level fixture tests plus12subtests passed onARM64,0fail/skip; race
 
 The backend now contains encrypted scoped connections, discovery/select/manual sync, pause/replacement/local disconnect, safe database/compute metadata, admin/MFA routes, migration042 and six-family recovery guards. [Backend/frontend handoff](BACKEND-FRONTEND-HANDOFF.md) keeps identity work in the separate owner session and preserves the palette. The proposed [next binding contract](M2-BINDING-CONTRACT.md) is not implemented or accepted. No frontend assets or owner services were edited by this phase.
 
-The earlier frozen [34-test outcome](/mnt/data/cooker-ecosystem-20261026/neon-connections/UNIT-OUTCOME.json) passed34top-level+83subtests. Current discovery additions require38defaulttests; those,3NeonSQL and13keyrotation cases are **NOT RUN** in the broader trials. [Attempt1](/mnt/data/cooker-ecosystem-20261026/neon-connections/postgres-run/attempt-1/OUTCOME.json) failed during toolchain heartbeat checking; a read-order bug was fixed without claiming the unlogged actual age. [Attempt2](/mnt/data/cooker-ecosystem-20261026/neon-connections/postgres-run/attempt-2/OUTCOME.json) completed the pinned toolchain but failed before ungating Go version. Its original cleanup failed; a separate exact cleanup-only recovery verified all named resources/temp paths absent and released the shared lane. Both failures remain. HTTP/router, SQL, live account, race, bindings and release gates remain open.
+The earlier frozen 34-test outcome (`/mnt/data/cooker-ecosystem-20261026/neon-connections/UNIT-OUTCOME.json`) passed34top-level+83subtests. Current discovery additions require38defaulttests; those,3NeonSQL and13keyrotation cases are **NOT RUN** in the broader trials. Attempt1 (`/mnt/data/cooker-ecosystem-20261026/neon-connections/postgres-run/attempt-1/OUTCOME.json`) failed during toolchain heartbeat checking; a read-order bug was fixed without claiming the unlogged actual age. Attempt2 (`/mnt/data/cooker-ecosystem-20261026/neon-connections/postgres-run/attempt-2/OUTCOME.json`) completed the pinned toolchain but failed before ungating Go version. Its original cleanup failed; a separate exact cleanup-only recovery verified all named resources/temp paths absent and released the shared lane. Both failures remain. HTTP/router, SQL, live account, race, bindings and release gates remain open.
 
 The Pi now exposes a memory controller. Actual controller192MiB andwatch64MiB caps plusCPU/PID/zero-swap were read back; this does not qualify the still-unrunGo/PG containers. ControllerMemoryPeak192MiB is not anOOM verdict. The failedCLI diagnostic/pids.events were lost, so TasksMax16 contention remains a hypothesis. Next is one **qualification-only** concurrent attach/inspect/teardown campaign with total256PIDs redistributed64/32/32/128 and unchangedCPU/RAM/disk/time/heartbeat budgets, before any fullbatch. The existing Neon ClickUp task is verifiedBlocked, protectedcriteria/owners/dates/estimates/dependencies unchanged. Automation staysPAUSED; no credentials/providerresources/productionDB/key/domain, deployment/merge/push changed.
 
@@ -59,10 +59,10 @@ The current default Neon package remains a scoped **38 top-level + 88 subtest pa
 
 Failed outcomes and independent cleanup are retained at:
 
-- [SQL-only outcome](/mnt/data/cooker-ecosystem-20261026/neon-connections/postgres-run/full-after-qualification/sql-only/attempt-2/OUTCOME.json).
-- [First native HTTP outcome](/mnt/data/cooker-ecosystem-20261026/neon-connections/http-run/native/attempt-1/OUTCOME.json).
-- [Revised native HTTP outcome](/mnt/data/cooker-ecosystem-20261026/neon-connections/http-run/native-du/attempt-1/OUTCOME.json).
-- [Verified ClickUp update](/mnt/data/cooker-ecosystem-20261026/neon-connections/CLICKUP-CONTINUATION-RESULT.json).
+- SQL-only outcome (`/mnt/data/cooker-ecosystem-20261026/neon-connections/postgres-run/full-after-qualification/sql-only/attempt-2/OUTCOME.json`).
+- First native HTTP outcome (`/mnt/data/cooker-ecosystem-20261026/neon-connections/http-run/native/attempt-1/OUTCOME.json`).
+- Revised native HTTP outcome (`/mnt/data/cooker-ecosystem-20261026/neon-connections/http-run/native-du/attempt-1/OUTCOME.json`).
+- Verified ClickUp update (`/mnt/data/cooker-ecosystem-20261026/neon-connections/CLICKUP-CONTINUATION-RESULT.json`).
 
 All named units/processes/cgroups, SQL test containers/volume/network, caches and staging were independently stopped/removed; the same lane was released and core services/n8n remained healthy. No worker, waiter or automation remains active for these campaigns. Pi RAM/CPU headroom is available; integration execution is blocked by the recorded runner lifecycle/freshness boundaries, not an unchanged RAM shortage. The existing Neon task is now **Blocked**, with full criteria, owners, dates, estimates and dependencies retained; no other task or all48-state audit is implied.
 

@@ -68,7 +68,9 @@ export default function IntegrationAccess({ inventory, compact = false, scope = 
     {items.map((installation) => <InstallationRecord key={installation.id} installation={installation} compact={compact} projects={projects} />)}
   </div>;
 
-  return <section className={compact ? 'catalog-flow-panel' : 'panel catalog-flow-panel'} aria-label="Installed integration access">
+  // A connection card already supplies context for its integration details.
+  const Container = compact ? 'div' : 'section';
+  return <Container role={compact ? 'group' : undefined} className={compact ? 'catalog-flow-panel' : 'panel catalog-flow-panel'} aria-label="Installed integration access">
     <div className="workspace-section-head">
       {compact ? <h4>Integration access</h4> : <h2>Installed integrations</h2>}
       <Badge variant="muted">{state}</Badge>
@@ -89,5 +91,5 @@ export default function IntegrationAccess({ inventory, compact = false, scope = 
       ? <details><summary>View {items.length} installation {items.length === 1 ? 'record' : 'records'} for this connection</summary>{records}</details>
       : records
       : <p>{current ? 'Vercel reported no installations with allowed access to ' : 'The last successful observation reported no installations with allowed access to '}{selectedScope}.</p>)}
-  </section>;
+  </Container>;
 }

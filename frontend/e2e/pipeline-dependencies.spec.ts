@@ -131,15 +131,39 @@ test('adding and removing a real stage leaves the other stage identities intact'
 
 test('a rejected save remains unsaved and prevents Run from dispatching a different definition', async ({ page }) => {
   const fixture = await setup(page);
-  await page.route('**/api/v1/pipelines/gates', (route) => route.request().method() === 'PUT' ? route.fulfill({ status: 409, json: { error: 'Pipeline changed on the server. Reload before saving.' } }) : route.fallback());
+  const attempts: Pipeline[] = [];
+  let comparisonReads = 0;
+  const savedElsewhere = { ...plan, version: 2, name: 'Release updated elsewhere' };
+  await page.route('**/api/v1/pipelines/gates', (route) => {
+    if (route.request().method() === 'PUT') {
+      attempts.push(route.request().postDataJSON() as Pipeline);
+      return route.fulfill({ status: 409, json: { error: 'version conflict; refetch and retry' } });
+    }
+    if (route.request().method() === 'GET' && attempts.length) {
+      comparisonReads++;
+      return route.fulfill({ json: savedElsewhere });
+    }
+    return route.fallback();
+  });
   await page.getByRole('button', { name: 'Step list', exact: true }).click();
   await page.locator('.pipeline-list-stage').filter({ hasText: 'Build image' }).click();
   const inspector = page.getByRole('complementary', { name: 'Stage Build image', exact: true });
   await inspector.getByText('Edit step and connections', { exact: true }).click();
   await inspector.getByLabel('Stage name', { exact: true }).fill('My changed build');
   await page.getByRole('button', { name: 'Run pipeline', exact: true }).click();
-  await expect(page.getByText('Pipeline changed on the server. Reload before saving.', { exact: true })).toBeVisible();
-  await expect(page.getByText('Unsaved changes', { exact: false })).toBeVisible();
+  await expect(page.getByText('The saved version changed. Your draft is retained. Refresh and compare it before retrying.', { exact: true })).toBeVisible();
+  await expect(page.getByLabel('Stage name', { exact: true })).toHaveValue('My changed build');
+  const draft = page.getByRole('region', { name: 'Unsaved pipeline definition' });
+  await expect(draft).toBeVisible();
+  expect(comparisonReads).toBe(0);
+  await draft.getByRole('button', { name: 'Compare latest saved definition' }).click();
+  await expect(draft.getByText('Saved version 2 compared with draft version 1')).toBeVisible();
+  await expect(draft.locator('.environment-saved-config').first()).toContainText('Release updated elsewhere');
+  await expect(draft.locator('.environment-saved-config').last()).toContainText('My changed build');
+  expect(comparisonReads).toBe(1);
+  expect(attempts).toHaveLength(1);
+  expect(attempts[0].version).toBe(1);
+  expect(attempts[0].stages.find((stage) => stage.id === 'a')?.name).toBe('My changed build');
   await expect(page).toHaveURL(/\/pipelines\/gates\/edit$/);
   expect(fixture.runs).toEqual([]);
 });
