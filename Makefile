@@ -60,7 +60,11 @@ lint-frontend:
 # --- Combined ---
 build: build-backend build-frontend
 
-test: test-backend test-frontend
+.PHONY: check-landing
+check-landing:
+	python3 scripts/sync-cooker-landing.py --check
+
+test: check-landing test-backend test-frontend
 
 lint: lint-backend lint-frontend
 

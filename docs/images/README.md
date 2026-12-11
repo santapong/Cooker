@@ -18,11 +18,11 @@ Archify's semantic component palette. Both architecture layouts use the same six
 components and five directed relationships. The HTML can be downloaded and
 opened locally; GitHub's file viewer does not execute interactive HTML.
 
-## Project banner
+## Historical project banner
 
 [cooker-banner.png](cooker-banner.png) was generated with the built-in image tool
 on 9 September 2026 and reviewed for text accuracy, composition and readability.
-It is a 2172×724 PNG, intended for the README and project covers. It illustrates
+The 2172×724 PNG was used for the September README and project covers. The current header uses the [B3 Soft Toque](../../frontend/src/assets/cooker-b3.svg). It illustrates
 the product concept; it is not a screenshot or a claim of live cloud acceptance.
 The [saved prompt](sources/cooker-banner-prompt.md) records the generation brief.
 Keep future banner variants in sibling files until a replacement is selected.

@@ -20,7 +20,7 @@
   padding: var(--sp-6);
   border: 1px solid var(--line);
   border-radius: var(--radius-2);
-  background: rgba(11, 11, 12, 0.88);
+  background: color-mix(in srgb, var(--hull-0) 88%, transparent);
   backdrop-filter: blur(6px);
   animation: airlock-in 320ms var(--ease-std) both;
 }
@@ -33,21 +33,12 @@
 @media (prefers-reduced-motion: reduce) { .airlock-card { animation: airlock-fade 160ms var(--ease-std) both; } }
 [data-calm='true'] .airlock-card { animation: airlock-fade 160ms var(--ease-std) both; }
 
-.wordmark {
+.airlock-brand {
   display: inline-flex;
   align-items: center;
   gap: 8px;
-  font-family: var(--font-mono);
-  font-size: 13px;
-  letter-spacing: 0.04em;
-  color: var(--ink-2);
-}
-.wordmark::before {
-  content: '';
-  width: 10px;
-  height: 10px;
-  border-radius: 50%;
-  background: radial-gradient(circle at 35% 35%, var(--ember), #4a2a10 68%, transparent 72%);
+  color: var(--ink-1);
+  font: 600 15px/1.25 var(--font-display);
 }
 .airlock-card h1 { font-size: var(--fs-4); }
 .airlock-card form { display: flex; flex-direction: column; gap: var(--sp-4); }

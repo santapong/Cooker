@@ -211,6 +211,10 @@ test('refreshes the snapshot automatically and preserves visible last-good histo
   await expect(page.getByText('Vercel snapshot temporarily unavailable', { exact: false })).toBeVisible();
   await expect(list.getByRole('listitem')).toHaveCount(2);
   await expect(page.getByRole('button', { name: 'Retry Vercel history' })).toBeVisible();
+  await page.route('**/api/v1/integrations/vercel', (route) => route.fulfill({ status: 403, json: { error: 'History access denied' } }));
+  await page.getByRole('button', { name: 'Retry Vercel history' }).click();
+  await expect(page.getByText('History access denied', { exact: true })).toBeVisible();
+  await expect(list).toHaveCount(0);
 });
 
 test('viewers can read deployment history without connection or sync controls', async ({ page }) => {

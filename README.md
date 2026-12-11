@@ -1,6 +1,6 @@
-![Cooker — visual pipelines and reviewed GitHub Compose deployments](docs/images/cooker-banner.png)
-
 <div align="center">
+
+<img src="frontend/src/assets/cooker-b3.svg" width="114" height="88" alt="Cooker Soft Toque">
 
 # Cooker
 

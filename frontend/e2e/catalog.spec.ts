@@ -2,6 +2,34 @@ import { expect, test, type Page } from '@playwright/test';
 import AxeBuilder from '@axe-core/playwright';
 import { mockApi } from './fixtures/api';
 import type { CatalogApp, CatalogDeployment, CatalogPipeline, CatalogService } from '../src/types/catalog';
+
+test('a native pipeline opens its own run history and returns to its graph', async ({ page }) => {
+  await mockApi(page);
+  // The catalog row is available, but its pipeline falls outside the picker's first page.
+  await page.route('**/api/v1/pipelines?*', (route) => route.fulfill({ json: [] }));
+  await page.goto('/pipelines');
+  await page.getByRole('link', { name: 'Run history for gates', exact: true }).click();
+  await expect(page).toHaveURL(/\/runs\?pipeline=gates$/);
+  await expect(page.getByRole('combobox', { name: 'Pipeline', exact: true })).toHaveValue('gates');
+  const graph = page.getByRole('link', { name: 'Open pipeline graph', exact: true });
+  await expect(graph).toHaveAttribute('href', '/pipelines/gates/edit');
+  await graph.click();
+  await expect(page).toHaveURL(/\/pipelines\/gates\/edit$/);
+});
+
+test('Runs clears the selected pipeline and its links when the list is denied on refresh', async ({ page }) => {
+  await mockApi(page);
+  await page.goto('/runs?pipeline=gates');
+  const graph = page.getByRole('link', { name: 'Open pipeline graph', exact: true });
+  await expect(graph).toBeVisible();
+  await page.route('**/api/v1/pipelines?*', (route) => route.fulfill({ status: 403, json: { error: 'Access denied' } }));
+  await page.getByRole('button', { name: 'Refresh', exact: true }).click();
+  await expect(page.getByRole('alert')).toBeVisible();
+  await expect(graph).toHaveCount(0);
+  await expect(page.getByRole('option', { name: 'gates', exact: true })).toHaveCount(0);
+  await expect(page.locator('.workspace-run-row')).toHaveCount(0);
+});
+
 const capabilities = { edit: false, deploy: false, inspect: true, logs: false };
 const production: CatalogDeployment = { id: 'prod-old-outside-history', provider: 'vercel', status: 'READY', environment: 'production', createdAt: '2026-10-01T00:00:00Z', url: 'https://cook-prod.vercel.app', productionUrls: ['https://cooker.example.com'], inspectorUrl: 'https://vercel.com/fixture/cooker/prod', sourceLabel: 'Uploaded Cooker landing bundle', artifactSha256: 'a'.repeat(64), aliasFreshness: { state: 'stale', observedAt: '2026-09-30T00:00:00Z', error: 'Production aliases could not be refreshed; any previous observation is retained' }, metadataFreshness: { state: 'stale', observedAt: '2026-10-01T00:00:00Z', error: 'Retained service metadata; provider detail lookup failed.' } };
 const preview: CatalogDeployment = { id: 'preview-new', provider: 'vercel', status: 'BUILDING', environment: 'preview', createdAt: '2026-10-02T00:00:00Z', inspectorUrl: 'https://vercel.com/fixture/cooker/preview' };

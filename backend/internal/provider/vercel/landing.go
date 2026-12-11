@@ -10,6 +10,7 @@ import (
 
 // This is the reviewed public design allowlist, never an arbitrary server path.
 //
+//go:generate python3 ../../../../scripts/sync-cooker-landing.py --write
 //go:embed all:landing/files
 var landingFiles embed.FS
 

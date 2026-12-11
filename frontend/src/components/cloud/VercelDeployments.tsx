@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
+import { ApiError } from '../../api/client';
 import { vercelApi } from '../../api/vercel';
 import { useAuth } from '../../auth/OIDCProvider';
 import type { VercelSnapshot } from '../../types/vercel';
@@ -29,7 +30,11 @@ export default function VercelDeployments() {
       const result = await vercelApi.snapshot();
       if (mounted.current && current === request.current) { setSnapshot(result); setError(''); }
     } catch (e) {
-      if (mounted.current && current === request.current) setError(e instanceof Error ? e.message : 'Could not refresh Vercel history.');
+      if (mounted.current && current === request.current) {
+        const transient = e instanceof TypeError || (e instanceof ApiError && (e.status === 408 || e.status === 429 || e.status >= 500));
+        if (!transient) setSnapshot(null);
+        setError(e instanceof Error ? e.message : 'Could not refresh Vercel history.');
+      }
     } finally { if (mounted.current && current === request.current) setLoading(false); }
   }, []);
   useEffect(() => {
@@ -52,34 +57,18 @@ export default function VercelDeployments() {
   const projects = (snapshot?.projects ?? []).filter((project) => !connectionFilter || project.connectionId === connectionFilter);
   const deployments = (snapshot?.deployments ?? []).filter((deployment) => (!connectionFilter || deployment.connectionId === connectionFilter) && (!projectFilter || `${deployment.connectionId}:${deployment.projectId}` === projectFilter));
 
-  return <><VercelLandingPublish connections={connections} connectionsLoading={loading} /><Panel title="Vercel deployments" aside={<Link to="/settings#vercel-connections">{admin ? 'Manage connections' : 'Connection settings'}</Link>}>
-    <p>Deployment status and recent history imported from your selected Vercel projects. Cooker landing publication receipts are shown separately above.</p>
+  return <><Panel className="cloud-deployments-panel" title="Vercel deployments" aside={admin && <Link to="/settings#vercel-connections">Manage connections</Link>}>
+    <p>Recent deployments imported from your selected projects. The status on each record comes from Vercel.</p>
     <FormError>{error ? `${error}${snapshot ? ' Showing the last retrieved snapshot.' : ''}` : ''}</FormError>
     {error && <button type="button" className="hud-btn" onClick={() => void fetch()}>Retry Vercel history</button>}
     {loading && <p role="status">Loading Vercel history…</p>}
     {!loading && !connections.length && !error && <div className="vercel-card vercel-stack"><strong>Bring your Vercel projects into view</strong><p>{admin ? 'Connect an account or team, then choose the projects you want to follow.' : 'Ask an administrator to connect Vercel and select projects.'}</p>{admin && <Link className="hud-btn hud-link" to="/settings#vercel-connections">Connect Vercel in settings</Link>}</div>}
     {connections.length > 0 && <>
-      <div className="panel-grid">
-        {connections.map((connection) => {
-          const status = vercelSyncStatus(connection, snapshot?.syncIntervalSeconds);
-          return <article key={connection.id} className="vercel-card vercel-stack" aria-label={connection.name}>
-            <div className="vercel-heading"><h3>{connection.name}</h3><Badge variant={status.variant}>{status.label}</Badge></div>
-            <p className="vercel-meta">{connection.identity.name} · {connection.identity.scope === 'team' ? 'Team' : 'Personal account'} · {connection.projectIds.length} selected projects</p>
-            <p className="vercel-meta" title={connection.lastSuccessAt}>Last successful sync: {connection.lastSuccessAt ? timeAgo(connection.lastSuccessAt) : 'Never'}</p>
-            <VercelCoverage connection={connection} />
-            <IntegrationAccess inventory={connection.integrations} compact scope="connection" projects={(snapshot?.projects ?? []).filter((project) => project.connectionId === connection.id)} />
-            {connection.retryAt && <p className="vercel-meta">Retry available {timeAgo(connection.retryAt)}</p>}
-            {connection.syncError && <FormError>{connection.syncError} Previous results may be out of date.</FormError>}
-            {!connection.projectIds.length && <p className="vercel-hint">Choose projects in settings to start importing history.</p>}
-            {admin && <Actions><button type="button" className="hud-btn" disabled={!!busy || connection.syncing || !connection.enabled || !connection.hasToken || !connection.projectIds.length || Date.parse(connection.retryAt ?? '') > Date.now()} onClick={() => void sync(connection.id)}>{busy === connection.id || connection.syncing ? 'Syncing…' : 'Sync now'}</button></Actions>}
-          </article>;
-        })}
-      </div>
-      <p className="vercel-hint">Cooker checks Vercel every {snapshot?.syncIntervalSeconds ?? 120} seconds. This view refreshes every 30 seconds. Up to {snapshot?.historyLimit ?? 100} recent deployments per selected project are retained; this is not a complete archive.</p>
       <div className="vercel-filters">
         <Field label="Vercel account or team"><Select value={connectionFilter} onChange={(e) => { setConnectionFilter(e.target.value); setProjectFilter(''); }} options={[{ value: '', label: 'All connections' }, ...connections.map((connection) => ({ value: connection.id, label: connection.name }))]} /></Field>
         <Field label="Vercel project"><Select value={projectFilter} onChange={(e) => setProjectFilter(e.target.value)} options={[{ value: '', label: 'All selected projects' }, ...projects.map((project) => ({ value: `${project.connectionId}:${project.id}`, label: `${project.name}${connectionFilter ? '' : ` · ${connections.find((connection) => connection.id === project.connectionId)?.name ?? project.connectionId}`}` }))]} /></Field>
       </div>
+      {deployments.length > 4 && <a className="vercel-sync-jump" href="#vercel-sync-details">Jump to connection and sync details</a>}
       <ul className="vercel-history" aria-label="Vercel deployment history">
         {deployments.map((deployment) => {
           const status = vercelDeploymentStatus(deployment.state);
@@ -96,6 +85,28 @@ export default function VercelDeployments() {
         })}
       </ul>
       {!deployments.length && <p>{connections.some((connection) => connection.lastSuccessAt) ? 'No deployments match these filters.' : 'History will appear after a successful sync.'}</p>}
+      <section className="vercel-sync-details" id="vercel-sync-details" tabIndex={-1} aria-labelledby="vercel-sync-title">
+        <h3 id="vercel-sync-title">Connection and sync details</h3>
+        <p className="vercel-hint">Cooker checks Vercel every {snapshot?.syncIntervalSeconds ?? 120} seconds. This view refreshes every 30 seconds. Up to {snapshot?.historyLimit ?? 100} recent deployments per selected project are retained; this is not a complete archive.</p>
+        <div className="panel-grid">
+          {connections.map((connection) => {
+            const status = vercelSyncStatus(connection, snapshot?.syncIntervalSeconds);
+            return <article key={connection.id} className="vercel-card vercel-stack" aria-label={connection.name}>
+              <div className="vercel-heading"><h3>{connection.name}</h3><Badge variant={status.variant}>{status.label}</Badge></div>
+              <p className="vercel-meta">{connection.identity.name} · {connection.identity.scope === 'team' ? 'Team' : 'Personal account'} · {connection.projectIds.length} selected projects</p>
+              <p className="vercel-meta" title={connection.lastSuccessAt}>Last successful sync: {connection.lastSuccessAt ? timeAgo(connection.lastSuccessAt) : 'Never'}</p>
+              <VercelCoverage connection={connection} />
+              <IntegrationAccess inventory={connection.integrations} compact scope="connection" projects={(snapshot?.projects ?? []).filter((project) => project.connectionId === connection.id)} />
+              {connection.retryAt && <p className="vercel-meta">Retry available {timeAgo(connection.retryAt)}</p>}
+              {connection.syncError && <FormError>{connection.syncError} Previous results may be out of date.</FormError>}
+              {!connection.projectIds.length && <p className="vercel-hint">Choose projects in settings to start importing history.</p>}
+              {admin && <Actions><button type="button" className="hud-btn" disabled={!!busy || connection.syncing || !connection.enabled || !connection.hasToken || !connection.projectIds.length || Date.parse(connection.retryAt ?? '') > Date.now()} onClick={() => void sync(connection.id)}>{busy === connection.id || connection.syncing ? 'Syncing…' : 'Sync now'}</button></Actions>}
+            </article>;
+          })}
+        </div>
+      </section>
     </>}
-  </Panel></>;
+  </Panel>
+    <VercelLandingPublish connections={connections} connectionsLoading={loading} />
+  </>;
 }

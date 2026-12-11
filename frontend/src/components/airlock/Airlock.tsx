@@ -52,7 +52,7 @@ export default function Airlock({ title, description, titleRef, children, full =
     <div className="airlock">
       <Starfield seed={seed} />
       <div className={wide ? 'airlock-card wide' : 'airlock-card'}>
-        <span className="wordmark">cooker</span>
+        <span className="airlock-brand"><CookerMark hatOnly /> Cooker</span>
         {title && <h1 ref={titleRef} tabIndex={titleRef ? -1 : undefined}>{title}</h1>}
         {children}
       </div>

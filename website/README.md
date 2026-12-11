@@ -11,16 +11,25 @@ python3 website/export_public.py
 python3 -m http.server 4637 --bind 127.0.0.1 --directory website/public-dist
 ```
 
-The public exporter explicitly allowlists the landing, docs, illustrative workspace, three story images, shared assets and pinned OGL import closure. It excludes login studies, private notes, test/controllers, backups and source maps. It rejects artifacts over100files,4MiB/file or8MiB total and emits a file/artifact hash manifest. The current Vercel root is`website`, build`python3 export_public.py`, output`public-dist`. Run service/browser checks only after resource admission.
+The public exporter packages the landing, docs, illustrative workspace, three story images, shared assets and pinned OGL imports. It excludes local login studies, private notes, test controllers, backups and source maps. It writes a hash manifest and rejects artifacts over 100 files, 4 MiB per file or 8 MiB total. The Vercel project uses the `website` root, runs `python3 export_public.py` and serves `public-dist`.
 
-`build.py` separately packages the broader local design-review site into`dist`; it is not the public publication command. Both output directories are ignored by Git. Docs and workspace previews use illustrative in-memory state and do not execute builds/deployments or call a Cooker backend.
+Run `python3 website/build.py` to package the local design-review site into `dist`, including the historical login studies and their Ready Block mark. Git ignores both output directories. Public docs and the sample workspace illustrate the workflow with browser-local data. Real authentication, builds and deployments belong to the Cooker application.
 
 ## Graphics and identity
 
-`assets/cooker-b3.svg` is a manual vector reconstruction of the selected Soft Toque; source reference selection remains separate from final outline acceptance. The kitchen is a fixed1536×1024 plate with three registered visible-route sections, not a reconstructed3D room. `kitchen-motion.js` optionally loads the same-origin OGL1.0.11 closure and animates96 point samples at a requested30fps/DPR1.5 ceiling. Pause, reduced motion and offscreen/failure handling preserve native content. Actual runtime evidence is required before marking the graphics accepted.
+The B3 Soft Toque comes from the owner-selected artwork. Its [canonical SVG](../frontend/src/assets/cooker-b3.svg) contains both the hat with its ember period and the full lockup with the spaced COOKER caption. Public home links reference `assets/cooker-b3.svg#b3-lockup` so the letters inherit the page’s current ink color. The standalone SVG supplies the hat-only browser icon. The public export and embedded landing also serve these same bytes at the earlier `assets/favicon.svg` URL.
 
-Keep the shared charcoal/ember/cream tokens unchanged. Build dependencies, approval, startup readiness and ongoing service health remain separate concepts; the kitchen scenery and light loop are explanatory artwork, not a real deployment status.
+From the repository root, synchronize an approved change to the canonical mark and check its copies.
+
+```sh
+python3 scripts/sync-cooker-landing.py --write
+python3 scripts/sync-cooker-landing.py --check
+```
+
+Both website exporters check the copy when the app source is available. A standalone build rooted at `website/` uses the checked-in copy.
+
+The K1 Brigade kitchen image is a 1536 × 1024 illustration. Its three registered paths support an optional same-origin OGL 1.0.11 light effect. The landing provides a pause control and respects reduced motion. The static scene links to the sample workflow in the docs and workspace. Application health and run outcomes come from the operator’s real environment.
 
 ## Workflows and delivery
 
-The release example has two check branches and an all-prerequisites join before Push. The n8n example shows four services and five startup requirements; Worker waits for PostgreSQL, Redis and main. Current task/verification/source/deployment state is in the[release plan](../docs/plans/2026-10-29-release-and-service-platform/PLAN.md) and[delivery record](../docs/plans/2026-10-29-release-and-service-platform/DELIVERY.md). No production API, credentials or databases are bundled.
+The release example has two check branches. Push waits for both. The n8n example shows four services and five startup requirements. Worker waits for PostgreSQL, Redis and main. Delivery history is recorded in the [release plan](../docs/plans/2026-10-29-release-and-service-platform/PLAN.md) and [delivery record](../docs/plans/2026-10-29-release-and-service-platform/DELIVERY.md).
