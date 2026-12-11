@@ -2,7 +2,7 @@ import { useEffect, useMemo } from 'react';
 import { Link, useLocation } from 'react-router-dom';
 import { useAuth } from '../../auth/OIDCProvider';
 import { useCapabilitiesStore } from '../../stores/capabilitiesStore';
-import { useUIStore } from '../../stores/uiStore';
+import { useUIStore, type ThemeMode } from '../../stores/uiStore';
 import Badge from '../ui/Badge';
 import { CalmIcon, LogoutIcon } from '../icons';
 import { buildBreadcrumb } from './breadcrumb';
@@ -14,7 +14,7 @@ const CAPABILITY_LABELS: { key: 'cloudInventory' | 'aiTriage' | 'feedback'; labe
 ];
 
 /** 48px top strip — breadcrumb, capability badges, Calm toggle, user. */
-export default function TopStrip({ onOpenNavigation, onSearch }: { onOpenNavigation: () => void; onSearch: () => void }) {
+export default function TopStrip({ onOpenNavigation, onSearch, theme }: { onOpenNavigation: () => void; onSearch: () => void; theme: ThemeMode }) {
   const { pathname } = useLocation();
   const crumbs = useMemo(() => buildBreadcrumb(pathname), [pathname]);
   const { user, logout } = useAuth();
@@ -27,7 +27,6 @@ export default function TopStrip({ onOpenNavigation, onSearch }: { onOpenNavigat
 
   const calm = useUIStore((s) => s.calmMode);
   const toggleCalm = useUIStore((s) => s.toggleCalmMode);
-  const theme = useUIStore((s) => s.themeMode);
   const setTheme = useUIStore((s) => s.setThemeMode);
 
   const enabled = capabilities

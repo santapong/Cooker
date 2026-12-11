@@ -2,8 +2,9 @@
 .shell{display:grid;grid-template-columns:var(--rail-w) minmax(0,1fr);grid-template-rows:var(--strip-h) minmax(0,1fr);height:100dvh;min-height:0;background:var(--hull-0)}
 .shell-main{grid-column:2;grid-row:2;min-height:0;min-width:0;overflow:auto;outline:none}
 .rail{grid-column:1;grid-row:1 / 3;display:flex;flex-direction:column;gap:8px;padding:28px 16px 18px;border-right:1px solid var(--line);overflow:auto;background:var(--hull-1)}
-.rail-logo{font-size:26px;font-weight:650;letter-spacing:-1.2px;color:var(--ink-1);display:flex;gap:5px;align-items:center;padding:0 12px;white-space:nowrap}
-.rail-logo:hover{text-decoration:none}.rail-logo>span,.brand-period{color:var(--ember)}
+.rail-logo{display:inline-flex;align-self:flex-start;align-items:center;margin:0 12px;color:var(--ink-1)}
+.rail-logo .cooker-mark{width:64px;height:56px}
+.rail-logo:hover{color:var(--ink-1);text-decoration:none}
 .rail-intro{font-size:12px;padding:0 12px;margin:8px 0 12px;color:var(--ink-3)}
 .rail-search{display:flex;align-items:center;justify-content:space-between;padding:10px 12px;background:var(--hull-0);border:1px solid var(--line);border-radius:9px;color:var(--ink-2);min-height:44px;font-size:12px;cursor:pointer}
 .rail-search kbd{color:var(--ink-3);font-size:10px}

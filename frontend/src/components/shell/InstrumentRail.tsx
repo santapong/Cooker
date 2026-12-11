@@ -11,7 +11,6 @@ export default function InstrumentRail({ onNavigate, onSearch }: { onNavigate?: 
     <nav className="rail" aria-label="Primary">
       <Link to="/" className="rail-logo" aria-label="Cooker — home" onClick={onNavigate}>
         <CookerMark />
-        <span aria-hidden="true">[</span> Cooker<span className="brand-period">.</span> <span aria-hidden="true">]</span>
       </Link>
       <p className="rail-intro">Your work, in view.</p>
       <button className="rail-search" onClick={onSearch} type="button">Find a page <kbd>⌘ K</kbd></button>

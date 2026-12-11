@@ -23,8 +23,7 @@ export default function Airlock({ title, description, titleRef, children, full =
       <div className="airlock airlock-full airlock-auth">
         <header className="auth-header">
           <a className="auth-wordmark" href="/landing-preview/" aria-label="Cooker overview">
-            <CookerMark assemble />
-            <span className="auth-wordmark-bracket" aria-hidden="true">[</span> Cooker<span className="auth-wordmark-dot">.</span> <span className="auth-wordmark-bracket" aria-hidden="true">]</span>
+            <CookerMark />
           </a>
           <a className="auth-overview" href="/landing-preview/">Back to overview <span aria-hidden="true">↗</span></a>
         </header>
