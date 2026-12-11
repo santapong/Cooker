@@ -34,7 +34,7 @@ describe('uiStore calm mode', () => {
     expect(useUIStore.getState().calmMode).toBe(false);
   });
 
-  it('persists calmMode alongside mode and themeMode', async () => {
+  it('persists calm mode without turning the system theme into a manual choice', async () => {
     const storage = memoryStorage();
     vi.stubGlobal('localStorage', storage);
     const { useUIStore } = await import('./uiStore');
@@ -42,7 +42,9 @@ describe('uiStore calm mode', () => {
     const raw = storage.getItem('cooker-ui');
     expect(raw).not.toBeNull();
     const persisted = JSON.parse(raw as string).state;
-    expect(persisted).toEqual({ mode: 'pro', themeMode: 'dark', calmMode: true });
+    expect(persisted).toEqual({ mode: 'pro', themeMode: null, calmMode: true });
+    useUIStore.getState().setThemeMode('light');
+    expect(JSON.parse(storage.getItem('cooker-ui')!).state.themeMode).toBe('light');
   });
 
   it('rehydrates a pre-P1 blob without calmMode and keeps the default', async () => {
@@ -50,7 +52,15 @@ describe('uiStore calm mode', () => {
     vi.stubGlobal('localStorage', memoryStorage({ 'cooker-ui': legacy }));
     const { useUIStore } = await import('./uiStore');
     expect(useUIStore.getState().mode).toBe('simple');
+    expect(useUIStore.getState().themeMode).toBe('dark');
     expect(useUIStore.getState().calmMode).toBe(false);
     expect(typeof useUIStore.getState().toggleCalmMode).toBe('function');
+  });
+
+  it('ignores an invalid stored theme and retains independent preferences', async () => {
+    const malformed = JSON.stringify({ state: { mode: 'simple', calmMode: true, themeMode: 'unknown' }, version: 0 });
+    vi.stubGlobal('localStorage', memoryStorage({ 'cooker-ui': malformed }));
+    const { useUIStore } = await import('./uiStore');
+    expect(useUIStore.getState()).toMatchObject({ mode: 'simple', calmMode: true, themeMode: null });
   });
 });

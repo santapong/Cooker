@@ -3,6 +3,7 @@ import { Routes, Route } from 'react-router-dom'
 import ErrorBoundary from './components/ErrorBoundary'
 import { ToastViewport } from './components/Toast'
 import AppShell from './components/shell/AppShell'
+import useDocumentTheme from './hooks/useDocumentTheme'
 import RouteLoadingFallback from './components/shell/RouteLoadingFallback'
 
 // Landing-page routes stay eager so first paint is fast.
@@ -45,6 +46,7 @@ const SyncedPipelinePage = lazy(() => import('./pages/SyncedPipelinePage'))
 // Sign-in / sign-up / callback are the "airlock" family and stay outside
 // the shell. Pages are still placeholder stubs until P2–P5.
 export default function App() {
+  const theme = useDocumentTheme()
   return (
     <ErrorBoundary>
       <ToastViewport />
@@ -56,7 +58,7 @@ export default function App() {
           path="/*"
           element={
             <ProtectedRoute>
-              <AppShell>
+              <AppShell theme={theme}>
                 <Suspense fallback={<RouteLoadingFallback />}>
                   <Routes>
                     <Route path="/pipelines/:id/edit" element={<PipelineEditorPage />} />

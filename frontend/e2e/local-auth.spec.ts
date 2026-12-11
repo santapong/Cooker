@@ -86,6 +86,36 @@ test('clears an expired local token and remains signed out after reload', async 
   expect(fixture.protectedWithoutToken()).toBe(0);
 });
 
+test('airlock follows the system until a workspace theme choice survives sign-out and reload', async ({ page }) => {
+  await setup(page);
+  await page.emulateMedia({ colorScheme: 'light' });
+  await page.goto('/signup');
+  const root = page.locator('html');
+  const airlock = page.locator('.airlock-auth');
+  await expect(root).toHaveAttribute('data-theme', 'light');
+  await expect(airlock).toHaveCSS('background-color', 'rgb(247, 243, 236)');
+  await page.emulateMedia({ colorScheme: 'dark' });
+  await expect(root).toHaveAttribute('data-theme', 'dark');
+  await expect(airlock).toHaveCSS('background-color', 'rgb(11, 11, 12)');
+
+  await page.emulateMedia({ colorScheme: 'light' });
+  await page.goto('/settings');
+  await expect(page).toHaveURL(/\/signin$/);
+  await expect(root).toHaveAttribute('data-theme', 'light');
+  await page.getByLabel('Email', { exact: true }).fill('local@cooker.test');
+  await page.getByLabel('Password', { exact: true }).fill('dummy-browser-fixture-password');
+  await page.getByRole('button', { name: 'Sign in', exact: true }).click();
+  await expect(page).toHaveURL(/\/settings$/);
+  await page.getByRole('button', { name: 'Use dark theme', exact: true }).click();
+  await expect(root).toHaveAttribute('data-theme', 'dark');
+  await page.getByRole('button', { name: 'Sign out', exact: true }).click();
+  await expect(page).toHaveURL(/\/signin$/);
+  await expect(airlock).toHaveCSS('background-color', 'rgb(11, 11, 12)');
+  await page.reload();
+  await expect(root).toHaveAttribute('data-theme', 'dark');
+  await expect(airlock).toHaveCSS('color-scheme', 'dark');
+});
+
 test('local sign-in returns to the requested page and sign-out remains signed out', async ({ page }) => {
   const fixture = await setup(page);
   await page.goto('/settings');

@@ -1,7 +1,7 @@
 import { useEffect, useLayoutEffect, useRef, useState, type ReactNode } from 'react';
 import { Link, useLocation } from 'react-router-dom';
 import { useAuth } from '../../auth/OIDCProvider';
-import { useUIStore } from '../../stores/uiStore';
+import { useUIStore, type ThemeMode } from '../../stores/uiStore';
 import { useConfigurationDraftStore } from '../../stores/configurationDraftStore';
 import { usePipelineStore } from '../../stores/pipelineStore';
 import InstrumentRail from './InstrumentRail';
@@ -10,9 +10,8 @@ import { navItemVisible, NAV_ITEMS } from './navItems';
 import './shell.css';
 import '../../styles/workspace.css';
 
-export default function AppShell({ children }: { children: ReactNode }) {
+export default function AppShell({ children, theme }: { children: ReactNode; theme: ThemeMode }) {
   const calm = useUIStore((s) => s.calmMode);
-  const theme = useUIStore((s) => s.themeMode);
   const { user } = useAuth();
   const owner = user?.sub ?? null;
   useLayoutEffect(() => {
@@ -28,14 +27,13 @@ export default function AppShell({ children }: { children: ReactNode }) {
   const search = useRef<HTMLDialogElement>(null);
   const searchInput = useRef<HTMLInputElement>(null);
   const [query, setQuery] = useState('');
-  const [mobile, setMobile] = useState(() => window.matchMedia('(max-width: 860px)').matches);
+  const [mobile, setMobile] = useState(() => window.matchMedia?.('(max-width: 860px)').matches ?? false);
   useEffect(() => {
     document.documentElement.dataset.calm = calm ? 'true' : 'false';
-    document.documentElement.dataset.theme = theme;
-    return () => { delete document.documentElement.dataset.theme; };
-  }, [calm, theme]);
+  }, [calm]);
   useEffect(() => {
-    const media = window.matchMedia('(max-width: 860px)');
+    const media = window.matchMedia?.('(max-width: 860px)');
+    if (!media) return;
     const update = () => setMobile(media.matches);
     media.addEventListener('change', update);
     return () => media.removeEventListener('change', update);
@@ -71,7 +69,7 @@ export default function AppShell({ children }: { children: ReactNode }) {
     <div className="shell">
       <a className="workspace-skip" href="#main">Skip to workspace</a>
       {!mobile && <InstrumentRail onSearch={openSearch} />}
-      <TopStrip onOpenNavigation={() => drawer.current?.showModal()} onSearch={openSearch} />
+      <TopStrip theme={theme} onOpenNavigation={() => drawer.current?.showModal()} onSearch={openSearch} />
       <main id="main" className="shell-main" tabIndex={-1}>{children}<footer className="workspace-footer">Cooker / Built to be understood.<Link to="/docs">Need a hand? Read the guides ↗</Link></footer></main>
       {mobile && <dialog ref={drawer} className="workspace-drawer" aria-label="Workspace navigation">
         <button className="drawer-close hud-btn" type="button" onClick={() => drawer.current?.close()} aria-label="Close workspace navigation">Close ×</button>
