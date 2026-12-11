@@ -50,7 +50,7 @@ review. Receipt recovery reuses the accepted job instead of repinning it.
 ## Verification scope and remaining work
 
 The artifact handoff is
-[missed-ref recovery evidence](/mnt/data/cooker-roadmap-20261002/missed-ref-recovery-20261003/README.md).
+missed-ref recovery evidence (`/mnt/data/cooker-roadmap-20261002/missed-ref-recovery-20261003/README.md`).
 It retains negative reproductions, exact source manifests, affected checks,
 independent source review and actual disposable PostgreSQL tests. The PostgreSQL
 fixture uses the real shared inbox and App producer with registry, scheduler,

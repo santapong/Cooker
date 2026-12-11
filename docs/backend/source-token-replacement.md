@@ -136,7 +136,7 @@ claiming the replacement endpoint's access preflight for creation.
 
 The retained evidence is under
 `/mnt/data/cooker-roadmap-20261002/source-credential-replacement-20261003/`.
-[The verification record](/mnt/data/cooker-roadmap-20261002/source-credential-replacement-20261003/verification.json)
+The verification record (`/mnt/data/cooker-roadmap-20261002/source-credential-replacement-20261003/verification.json`)
 pins source manifests, commands, results and cleanup. These checks used owned
 fixtures, not existing provider accounts or the owner's Cooker instance.
 
@@ -149,7 +149,7 @@ fixtures, not existing provider accounts or the owner's Cooker instance.
 | Browser coverage | Three provider forms, denied access, stale/unknown/partial saves, invalid reloads, roles, delayed route/sign-out replies and both themes; no live provider or official-server browser acceptance |
 
 The exported static binary is pinned by
-[the final build result](/mnt/data/cooker-roadmap-20261002/source-credential-replacement-20261003/static-build-result-v3.json).
+the final build result (`/mnt/data/cooker-roadmap-20261002/source-credential-replacement-20261003/static-build-result-v3.json`).
 It was not launched for this acceptance slice. Earlier test-runtime/export
 failures remain in the artifact directory; they are not provider failures.
 The PostgreSQL test used an injected metadata checker, so it proves persistence

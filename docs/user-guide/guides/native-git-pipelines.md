@@ -107,4 +107,4 @@ See [Registry authority](../../backend/registry-authority.md),
 [automation review](../../backend/automation-review.md) and
 [Git delivery history](../../backend/git-delivery-history.md) for admission,
 credential/version, role/MFA and audit boundaries. Local fixture results are
-recorded in the [coherent integration evidence](/mnt/data/cooker-roadmap-20261002/coherent-source-registry/README.md).
+recorded in the coherent integration evidence (`/mnt/data/cooker-roadmap-20261002/coherent-source-registry/README.md`).

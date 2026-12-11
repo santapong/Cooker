@@ -105,7 +105,7 @@ The honest production-readiness verdict and the open work are in `backlog.md`'s 
 - Don't put `COOKER_OIDC_ENABLED=true` in UAT compose — UAT is auth-off by design; toggling it requires `.env.uat` config (Google or KeepSave preset).
 - Don't change `COOKER_ENV` defaults globally; production-mode strictness is gated by it on purpose.
 - Don't add new fields to `internal/handler/*.go` requests without a corresponding store migration in `internal/store/postgres/migrations/`.
-- Don't change the Go version pin unilaterally. The security baseline is Go 1.27.3 (`backend/go.mod`); CI reads that file and the Docker build must use the same release. Keep these in lockstep when moving the toolchain.
+- Don't change the Go version pin unilaterally. The security baseline is Go 1.27.5 (`backend/go.mod`); CI reads that file and the Docker build must use the same release. Keep these in lockstep when moving the toolchain.
 - **Never run `go mod tidy` in `backend/`.** Tidy evaluates imports as if all build tags are enabled, so it pulls `tailscale.com` in via the opt-in `tsnet` tag (`internal/transport/tsnet/real.go`) — broad resolution can add an unrequested transport dependency tree. Use targeted package/module updates and verify the default build graph.
 
 ## Open backlog highlights

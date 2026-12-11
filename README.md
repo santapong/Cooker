@@ -125,7 +125,7 @@ Read the [system design](docs/system-design/README.md), [environment variable re
 
 ## Development and checks
 
-Requires Go 1.27.3 and Node.js 24 or later. Install frontend dependencies with `npm ci` in `frontend/`.
+Requires Go 1.27.5 and Node.js 24 or later. Install frontend dependencies with `npm ci` in `frontend/`.
 
 ```sh
 # From backend/

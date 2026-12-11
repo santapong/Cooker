@@ -1,6 +1,6 @@
 # Cooker — consolidated feature and delivery plan
 
-> Latest checked checkpoint: the 5 October 08:05 UTC local manual native journey passed. [Acceptance](/mnt/data/cooker-roadmap-20261002/environment-refusal-history-20261004/continuation-20261004/NATIVE-DAG-JOURNEY-ACCEPTANCE.md); [next automatic Git preparation](/mnt/data/cooker-roadmap-20261002/environment-refusal-history-20261004/continuation-20261004/native-gitea-automation-preparation-v1/CONTRACT.md). Full-roadmap completion remains open.
+> Latest checked checkpoint: the 5 October 08:05 UTC local manual native journey passed. Acceptance (`/mnt/data/cooker-roadmap-20261002/environment-refusal-history-20261004/continuation-20261004/NATIVE-DAG-JOURNEY-ACCEPTANCE.md`); next automatic Git preparation (`/mnt/data/cooker-roadmap-20261002/environment-refusal-history-20261004/continuation-20261004/native-gitea-automation-preparation-v1/CONTRACT.md`). Full-roadmap completion remains open.
 
 
 **Plan date:** 2 October 2026, Asia/Bangkok; delivery status reconciled 5 October (Asia/Bangkok); latest official App/runtime/restart checks recorded 5 October UTC.  
@@ -22,8 +22,8 @@ Configuration now has scoped actual Compose/native and Dockerfile API/UI accepta
 Offline rotation has private-input CLI, database restart, named COMMIT-uncertainty,
 genuine accepted-plan resolution and full-filesystem backup-refusal evidence;
 The later eight-case Dockerfile campaign separately proves source-built current/fallback execution and two selected rotation-to-execution cases on older exact inputs. Official server/combined rollout, remaining crash/fsync and broad executable recovery remain open.
-The token-replacement part of GIT-05 now passed scoped affected Go, actual PostgreSQL and frontend/browser checks. Its retained final binary has not been started as a server. Hosted replacement/revocation, real combined API/UI and bounded missed-event recovery remain open. See the [replacement contract](../backend/source-token-replacement.md) and [local handoff](/mnt/data/cooker-roadmap-20261002/source-credential-replacement-20261003/README.md). Current and limited backport ciphertext readers also passed fresh-process checks; this is reader compatibility, not executable/runtime recovery. A tracing recovery preparation was rejected by automatic approval review; no tracing test ran or bypass was attempted.
-Manual App missed-ref checks now verify current reviewed metadata and normalized plan hash before private source access. Final875 passed 1,366 affected race entries, four actual PostgreSQL entries, two scoped vets and static compilation; the binary was not started. The real shared inbox/App producer proves dedupe/fan-out with pending unclaimed jobs and contract source fixtures. [Exact recovery handoff](/mnt/data/cooker-roadmap-20261002/missed-ref-recovery-20261003/README.md). The [actual eight-case runtime handoff](/mnt/data/cooker-roadmap-20261002/dockerfile-environment-bindings/runtime-20261003/RUNTIME-HANDOFF-v5.md) remains separate older-source evidence: four deployments and four zero-effect generation refusals. Those older frozen refusals have business failure runs but no deployment-history rows. The newer [atomic history repair](/mnt/data/cooker-roadmap-20261002/environment-refusal-history-20261004/README.md) passed 1,610 affected default race entries (eight optional skips), 56 actual PostgreSQL entries and scoped vet/static compilation. Confirmed metadata mismatch produces one rejected marker; unavailable reads remain uncertain. Two new current selected/empty cases passed genuine PostgreSQL App admission and fresh OS workers: one exact rejected history row per case, failed/unstarted business run, completed queue handler, zero execution/private reads, original receipts and unchanged outcome under completed lifecycle projection. That projection does not prove process-loss recovery. Reason-aware executable fallback and combined official acceptance remain separate. No full GIT-05, SEC-01, R1 or program acceptance is claimed.
+The token-replacement part of GIT-05 now passed scoped affected Go, actual PostgreSQL and frontend/browser checks. Its retained final binary has not been started as a server. Hosted replacement/revocation, real combined API/UI and bounded missed-event recovery remain open. See the [replacement contract](../backend/source-token-replacement.md) and local handoff (`/mnt/data/cooker-roadmap-20261002/source-credential-replacement-20261003/README.md`). Current and limited backport ciphertext readers also passed fresh-process checks; this is reader compatibility, not executable/runtime recovery. A tracing recovery preparation was rejected by automatic approval review; no tracing test ran or bypass was attempted.
+Manual App missed-ref checks now verify current reviewed metadata and normalized plan hash before private source access. Final875 passed 1,366 affected race entries, four actual PostgreSQL entries, two scoped vets and static compilation; the binary was not started. The real shared inbox/App producer proves dedupe/fan-out with pending unclaimed jobs and contract source fixtures. Exact recovery handoff (`/mnt/data/cooker-roadmap-20261002/missed-ref-recovery-20261003/README.md`). The actual eight-case runtime handoff (`/mnt/data/cooker-roadmap-20261002/dockerfile-environment-bindings/runtime-20261003/RUNTIME-HANDOFF-v5.md`) remains separate older-source evidence: four deployments and four zero-effect generation refusals. Those older frozen refusals have business failure runs but no deployment-history rows. The newer atomic history repair (`/mnt/data/cooker-roadmap-20261002/environment-refusal-history-20261004/README.md`) passed 1,610 affected default race entries (eight optional skips), 56 actual PostgreSQL entries and scoped vet/static compilation. Confirmed metadata mismatch produces one rejected marker; unavailable reads remain uncertain. Two new current selected/empty cases passed genuine PostgreSQL App admission and fresh OS workers: one exact rejected history row per case, failed/unstarted business run, completed queue handler, zero execution/private reads, original receipts and unchanged outcome under completed lifecycle projection. That projection does not prove process-loss recovery. Reason-aware executable fallback and combined official acceptance remain separate. No full GIT-05, SEC-01, R1 or program acceptance is claimed.
 The running owner build is unchanged. Earlier next-step statements below retain
 their dated scope; the current next batch is the guide's section 11.
 
@@ -135,7 +135,7 @@ At 16:21 UTC, the combined API was activated, rolled back to the retained R0
 application and reactivated; all three JSON `/health/ready` checks and database
 checks passed. The prior planning-only
 observation of stopped containers is historical and preserved in the
-[planning evidence](/mnt/data/cooker-feature-plan-20261002/README.md).
+planning evidence (`/mnt/data/cooker-feature-plan-20261002/README.md`).
 
 The running frozen build contains exact-production alias observations, Application
 deployment aggregates, scoped project coverage, atomic schedule admission,
@@ -167,8 +167,8 @@ walkthrough remains pending. A fixture browser is separate evidence.
 A requirement audit tracks **45 packages, 20 acceptance/delivery gates and
 12 invariants**. Full completion is not claimed. Current source/evidence, history
 and notification work, remaining inputs and rollback are tracked in the
-[execution record](/mnt/data/cooker-roadmap-20261002/README.md) and
-[requirement ledger](/mnt/data/cooker-roadmap-20261002/roadmap-audit/README.md).
+execution record (`/mnt/data/cooker-roadmap-20261002/README.md`) and
+requirement ledger (`/mnt/data/cooker-roadmap-20261002/roadmap-audit/README.md`).
 
 The primary checkout is clean `develop` at `949d4a964abec603c9b0b82f6f8d8b7f9f23d73e`, checked for this plan without a remote fetch. Pending backend/frontend work remains in `Cooker-backend` on `feature/backend-automation-20260928`; design source remains in `Cooker-landing`.
 
@@ -231,7 +231,7 @@ regressions passed, but a final-source PostgreSQL rerun is not claimed. An
 independent negative fixture reproduced manual and automatic promotion on an
 unsupported transport; both now reject before the transition while retaining
 operator abort of an existing split. Exact manifests and limits are in the
-[coherent integration record](/mnt/data/cooker-roadmap-20261002/coherent-source-registry/README.md).
+coherent integration record (`/mnt/data/cooker-roadmap-20261002/coherent-source-registry/README.md`).
 These tests are not actual source-to-OCI/Docker, whole-process restart, private
 registry runtime or signed-in owner acceptance. Frontend source/registry controls
 were checked in a separate frozen validation campaign. This candidate is outside
@@ -249,7 +249,7 @@ stale-state presentation gaps. Their focused frontend repair subsequently passed
 TypeScript/build profiles. Prior 38 browser cases were not rerun. These checks
 cover retained gates, roles, quorum wording, note retention and response fences;
 the full RunView HUD still crowds at 390px. See the
-[approval UI handoff](/mnt/data/cooker-roadmap-20261002/stage-approval-ui/frozen-v3/README.md).
+approval UI handoff (`/mnt/data/cooker-roadmap-20261002/stage-approval-ui/frozen-v3/README.md`).
 The capabilities response was aligned with scoped transport support and passed
 343 affected backend race cases. The approval-stage backend now preserves the
 first terminal decision and serializes votes; affected checks and an owned
@@ -257,7 +257,7 @@ PostgreSQL concurrency fixture passed. This does not establish recovery after
 interruption between final-vote persistence and gate resolution, or safe errors
 from the earlier run lookup. These remain separate, bounded deltas to
 the earlier full-backend source freeze.
-See the [native UI handoff](/mnt/data/cooker-roadmap-20261002/authored-triggers/frontend-ui/frozen-v2/README.md).
+See the native UI handoff (`/mnt/data/cooker-roadmap-20261002/authored-triggers/frontend-ui/frozen-v2/README.md`).
 
 **Genuine native runtime, 3 October ICT (2 October, 19:58 UTC):** an owned local
 Git commit passed the actual native automation and PostgreSQL admission path,
@@ -267,7 +267,7 @@ reused the original result with no new preparation or runtime effects. The
 hosted identity/event and authorization callback were fixtures. This scratch
 campaign does not prove hosted GitHub, App runtime APIs, private base-image pulls
 or killed/restarted processes. Its exact inputs and cleaned resources are in the
-[native runtime handoff](/mnt/data/cooker-roadmap-20261002/registry-authority/native-runtime/HANDOFF.md).
+native runtime handoff (`/mnt/data/cooker-roadmap-20261002/registry-authority/native-runtime/HANDOFF.md`).
 
 The later combined 811-file source was frozen and built for local review; its
 affected checks retain their individual execution boundaries. It has not replaced
@@ -287,7 +287,7 @@ overlay passed 76 cases. Actual owned PostgreSQL passed 32 cases, including chil
 exit after final-vote commit, commit/cancellation rollback and exact Get/List
 closure. The preceding full library campaign retains its 2,504-case scope;
 these later changes are not a claimed full rerun. See the
-[approval repair evidence](/mnt/data/cooker-roadmap-20261002/coherent-source-registry/stage-approval/atomic-resolution-20261003/README.md).
+approval repair evidence (`/mnt/data/cooker-roadmap-20261002/coherent-source-registry/stage-approval/atomic-resolution-20261003/README.md`).
 
 **Genuine manual App runtime, 3 October ICT:** real local Git, manual durable
 EnqueueIntent, App worker, BuildKit, authenticated Crane and Docker completed
@@ -298,7 +298,7 @@ three reopened receipt retries after grant revocation caused no new effects.
 The strict persistence assertion first found temporary checkout Context in the
 saved graph; the cloned ReviewOnly graph now scrubs it while retaining execution
 inputs. Its positive
-[App acceptance record](/mnt/data/cooker-roadmap-20261002/registry-authority/app-runtime/trial-bbae9ee4-c185-4842-a9a3-425efea14f54/acceptance.json)
+App acceptance record (`/mnt/data/cooker-roadmap-20261002/registry-authority/app-runtime/trial-bbae9ee4-c185-4842-a9a3-425efea14f54/acceptance.json`)
 and label-verified cleanup are retained. This is a scratch/manual fixture with
 hosted identity/source metadata fixtures, not hosted Git, automatic Dockerfile
 App triggers, private FROM or whole-worker restart acceptance. The owner build
@@ -311,7 +311,7 @@ build. The latter two proved real BuildKit Credentials use, private base-layer
 fetch/content and matching running container identity. This is Basic
 authentication on an owned HTTP authority with a literal digest in accepted
 source; other registry transports and general mutable-FROM policy remain open.
-See the [private-base evidence and limits](/mnt/data/cooker-roadmap-20261002/registry-authority/private-base/README.md).
+See the private-base evidence and limits (`/mnt/data/cooker-roadmap-20261002/registry-authority/private-base/README.md`).
 
 Separately, two different OS workers claimed actual pending PostgreSQL jobs
 after versioned registry grants were revoked. Native and App runs failed before
@@ -319,18 +319,18 @@ checkout, secret resolution, build, push or deploy. Accepted source and receipts
 stayed unchanged. App queue completion records handled rejection, not deployment
 success. Its zero deployment-history rows are an explicit product gap; the next
 repair must persist a failed attempt with the failed run without inventing an
-artifact. See the [fresh-worker handoff](/mnt/data/cooker-roadmap-20261002/registry-authority/fresh-worker-revocation/HANDOFF.md).
+artifact. See the fresh-worker handoff (`/mnt/data/cooker-roadmap-20261002/registry-authority/fresh-worker-revocation/HANDOFF.md`).
 Their separate freezes passed 146 scoped and 826 service race cases respectively;
 opt-in skips and cleanup are recorded. A combined 817-file source passed
 integration vet and static build, producing unchanged production binary bytes.
-This [combined verification](/mnt/data/cooker-roadmap-20261002/registry-authority/r1-runtime-combined-20261003/verification.json)
+This combined verification (`/mnt/data/cooker-roadmap-20261002/registry-authority/r1-runtime-combined-20261003/verification.json`)
 does not claim a combined runtime or full-suite rerun.
 
 The previously observed RunView header overlap was reproduced and repaired.
 Sixteen layout fixtures at 320/390/768/1440px in both themes and 24 approval
 fixtures passed, with both TypeScript/build profiles and scoped lint. Graph and
 console density, other App views and owner walkthrough remain separate. See the
-[header layout verification](/mnt/data/cooker-roadmap-20261002/run-hud-layout/after-v1/verification.json).
+header layout verification (`/mnt/data/cooker-roadmap-20261002/run-hud-layout/after-v1/verification.json`).
 The running owner build has not changed; JSON/database readiness passed at
 21:28 UTC. All full packages and release gates remain unaccepted.
 
@@ -356,7 +356,7 @@ passed scoped handler checks. Seven intercepted-API browser fixtures passed in
 explicitly asserted dark/Paper themes, including unavailable/empty distinction,
 retry, stale rows and late-response protection. Both TypeScript/build profiles
 and zero-warning lint passed. See the
-[read and history UI handoff](/mnt/data/cooker-roadmap-20261002/registry-authority/app-preflight-observation/README.md).
+read and history UI handoff (`/mnt/data/cooker-roadmap-20261002/registry-authority/app-preflight-observation/README.md`).
 These tests do not replace owner, hosted-source, after-runtime process-loss,
 upgrade or full release gates. Owner localhost4644 remains the prior image.
 
@@ -364,8 +364,8 @@ Final seven history browser cases were strengthened after two additional
 negatives reproduced concurrent App/history read failures. Independent settlement
 now preserves the history warning and displays a fixed App-details warning;
 retry clears both. Both auth-profile builds and scoped lint passed. The exact
-[atomic repair handoff](/mnt/data/cooker-roadmap-20261002/registry-authority/app-preflight-history/HANDOFF.md)
-and [final UI checks](/mnt/data/cooker-roadmap-20261002/registry-authority/app-preflight-observation/frontend-v4-verification.json)
+atomic repair handoff (`/mnt/data/cooker-roadmap-20261002/registry-authority/app-preflight-history/HANDOFF.md`)
+and final UI checks (`/mnt/data/cooker-roadmap-20261002/registry-authority/app-preflight-observation/frontend-v4-verification.json`)
 retain all previous failures and immutable inputs. Older builds can parse the new
 history kind but do not know to exclude rejected attempts from runtime selection.
 Include that downgrade behavior in local rollback acceptance before activation;
@@ -379,7 +379,7 @@ files backported, passed the unchanged checks. New/compatible-old readers also
 passed after a real owned PostgreSQL restart; all application, history, queue and
 migration rows remained unchanged. Latest failures stay visible while runtime
 context excludes only the typed no-effect rejection. See the
-[cross-version read handoff](/mnt/data/cooker-roadmap-20261002/registry-authority/typed-history-rollback/README.md).
+cross-version read handoff (`/mnt/data/cooker-roadmap-20261002/registry-authority/typed-history-rollback/README.md`).
 This is read compatibility only. Older workers' handling of modern pending jobs,
 in-flight upgrade, schema reversal, owner restoration and activation remain open;
 the isolated compatibility binary is not an accepted executable fallback.
@@ -411,7 +411,7 @@ vet and a static production build. The named recorder profile passed 22 actual
 PostgreSQL entries without skips. Runtime campaigns retain their separate exact
 freezes; this is not a combined full-runtime or whole-backend/UI rerun. The owner
 localhost build is unchanged and its JSON/database readiness passed at 23:37 UTC.
-See the [combined reliability evidence](/mnt/data/cooker-roadmap-20261002/registry-authority/process-loss-combined/README.md).
+See the combined reliability evidence (`/mnt/data/cooker-roadmap-20261002/registry-authority/process-loss-combined/README.md`).
 Other interruption windows, in-flight revocation, old-worker execution
 compatibility, hosted source, owner acceptance and release integration remain
 open. All 45 packages and 20 gates retain `not_proven` completion; the 12
@@ -459,7 +459,7 @@ with 21 existing optional cases skipped. Full default/integration vet, formattin
 and static production build passed. Actual integration execution remains the
 named PostgreSQL profiles; frontend checks were not rerun for this schema change.
 These results do not accept complete executable rollback. See the
-[compatibility and schema evidence](/mnt/data/cooker-roadmap-20261002/registry-authority/executable-compatibility-combined/README.md).
+compatibility and schema evidence (`/mnt/data/cooker-roadmap-20261002/registry-authority/executable-compatibility-combined/README.md`).
 The owner image is unchanged; JSON/database readiness passed at 00:44 UTC. Full
 work-package and release-gate completion remains unproven.
 
@@ -907,45 +907,45 @@ External inputs are tracked per milestone, not requested all at once: GitHub/Goo
 Later proposals remain separate: additional Git/hosting providers, broad infrastructure provisioning, direct identity-account migration, durable provider log archives, automatic database rollback, canary support on unverified adapters and a hosted multi-tenant Cooker service. They are not prerequisites for the selected self-hosted/team releases.
 
 
-The isolated old872 official-server/source-token campaign subsequently passed **50 scripted HTTP status checks, 12 real-login browser journeys and 28 SQL assert-connections checks**, with concurrent200/409 replies counted separately. The checks cover GitHub/GitLab/Gitea metadata replacement, masked drafts, validated reload after real conflicts/lost acknowledgement, SPA late replies, both mobile themes, sign-out cancellation/session refusal, roles, configured MFA denial and final audit scanning. Exact recorded resources, including stopped containers, were independently verified absent. See the [actual handoff](/mnt/data/cooker-roadmap-20261002/source-credential-replacement-20261003/actual-http-ui-preparation-20261004/revision-v3/ACTUAL-HANDOFF.md).
+The isolated old872 official-server/source-token campaign subsequently passed **50 scripted HTTP status checks, 12 real-login browser journeys and 28 SQL assert-connections checks**, with concurrent200/409 replies counted separately. The checks cover GitHub/GitLab/Gitea metadata replacement, masked drafts, validated reload after real conflicts/lost acknowledgement, SPA late replies, both mobile themes, sign-out cancellation/session refusal, roles, configured MFA denial and final audit scanning. Exact recorded resources, including stopped containers, were independently verified absent. See the actual handoff (`/mnt/data/cooker-roadmap-20261002/source-credential-replacement-20261003/actual-http-ui-preparation-20261004/revision-v3/ACTUAL-HANDOFF.md`).
 
 Both earlier failed fixture trials remain preserved: full-document navigation during the intended SPA test, then an unsupported extra browser cancellation-event requirement despite provider cancellation and unchanged SQL. The passing revision retained the actual provider, database and session checks. This is local old872/319 acceptance, not hosted Git access, successful OAuth/MFA, current877 worker execution, owner UAT or whole-release acceptance.
 
-The current877 official executable subsequently passed the same named local metadata campaign: **50 scripted HTTP status checks, 12 real-login UI journeys and 28 SQL assert-connections checks**, with configured MFA denial, five persisted connections, 32 privately scanned audit rows and zero business rows. The exact319 frontend matches the candidate; the retained874 helper has320 matching named contracts. The byte-identical browser retains its historical old872 scope label; the reviewed manifest, mounted official executable and migration identity establish current877 runtime attribution. See the [current official metadata handoff](/mnt/data/cooker-roadmap-20261002/environment-refusal-history-20261004/continuation-20261004/coherent-source-http-ui-v1/ACTUAL-HANDOFF.md). This does not execute deployment work or prove hosted Git/OAuth, owner UAT or a whole release.
+The current877 official executable subsequently passed the same named local metadata campaign: **50 scripted HTTP status checks, 12 real-login UI journeys and 28 SQL assert-connections checks**, with configured MFA denial, five persisted connections, 32 privately scanned audit rows and zero business rows. The exact319 frontend matches the candidate; the retained874 helper has320 matching named contracts. The byte-identical browser retains its historical old872 scope label; the reviewed manifest, mounted official executable and migration identity establish current877 runtime attribution. See the current official metadata handoff (`/mnt/data/cooker-roadmap-20261002/environment-refusal-history-20261004/continuation-20261004/coherent-source-http-ui-v1/ACTUAL-HANDOFF.md`). This does not execute deployment work or prove hosted Git/OAuth, owner UAT or a whole release.
 
-The reason-aware854 fallback also completed its scoped build checks. The interrupted first container was terminal137/OOMKilledfalse with causeunknown; recovered artifacts prove1,145 race pass entries/513 top-level/five packages/eight optional PostgreSQL skips and both vets exit0. A separate static-only continuation on unchanged source compiled/exported successfully; its executable remains unstarted and exact owned resources are absent. See the [fallback build handoff](/mnt/data/cooker-roadmap-20261002/environment-refusal-history-20261004/fallback-preparation-20261004/static-build-continuation-v2/STATIC-HANDOFF.md). Two new reason-aware854 fallback selected/empty refusal cases then passed genuine PostgreSQL admission and fresh OS workers, with one rejected history each, zero worker execution/private reads and preserved receipts/outcome. Both producer and worker are fallback854; this does not prove current-to-fallback admission or official fallback startup. See the [bounded fallback worker acceptance](/mnt/data/cooker-roadmap-20261002/environment-refusal-history-20261004/continuation-20261004/FALLBACK-WORKER-ACCEPTANCE.md). The complete official-server deployment/log journey and recovery/owner/release gates remain separate.
+The reason-aware854 fallback also completed its scoped build checks. The interrupted first container was terminal137/OOMKilledfalse with causeunknown; recovered artifacts prove1,145 race pass entries/513 top-level/five packages/eight optional PostgreSQL skips and both vets exit0. A separate static-only continuation on unchanged source compiled/exported successfully; its executable remains unstarted and exact owned resources are absent. See the fallback build handoff (`/mnt/data/cooker-roadmap-20261002/environment-refusal-history-20261004/fallback-preparation-20261004/static-build-continuation-v2/STATIC-HANDOFF.md`). Two new reason-aware854 fallback selected/empty refusal cases then passed genuine PostgreSQL admission and fresh OS workers, with one rejected history each, zero worker execution/private reads and preserved receipts/outcome. Both producer and worker are fallback854; this does not prove current-to-fallback admission or official fallback startup. See the bounded fallback worker acceptance (`/mnt/data/cooker-roadmap-20261002/environment-refusal-history-20261004/continuation-20261004/FALLBACK-WORKER-ACCEPTANCE.md`). The complete official-server deployment/log journey and recovery/owner/release gates remain separate.
 
 
 ### 4 October continuation — recorded runtime controls and responsive correction
 
 Dockerfile/single-image deployment views now use the recorded deploy stage ID for runtime status/logs; Compose uses its component name. The interface distinguishes current recorded service logs from the historical run outcome. Unsupported, build, approval and unrecorded stages cannot open that stream, and selection changes close it. A confirmed phone inspector overlap was corrected by stacking diagram, console and inspector on narrow screens. Cooker identity and desktop positioning remain unchanged.
 
-The corrected320/80 frontend passed two390px dark/light cases, six relevant1440px regressions, TypeScript, scoped lint and build. Pointer, keyboard, exact service path and stream-close assertions stayed intact. Previous20 browser cases/64 units and earlier319 actual metadata acceptance retain their separate source scopes. These new cases use intercepted API/auth/WebSocket fixtures; they do not establish an official-server deployment, owner rollout or whole LOG-01/R1 completion. See [frontend runtime acceptance](/mnt/data/cooker-roadmap-20261002/environment-refusal-history-20261004/continuation-20261004/RUNTIME-UI-ACCEPTANCE.md).
+The corrected320/80 frontend passed two390px dark/light cases, six relevant1440px regressions, TypeScript, scoped lint and build. Pointer, keyboard, exact service path and stream-close assertions stayed intact. Previous20 browser cases/64 units and earlier319 actual metadata acceptance retain their separate source scopes. These new cases use intercepted API/auth/WebSocket fixtures; they do not establish an official-server deployment, owner rollout or whole LOG-01/R1 completion. See frontend runtime acceptance (`/mnt/data/cooker-roadmap-20261002/environment-refusal-history-20261004/continuation-20261004/RUNTIME-UI-ACCEPTANCE.md`).
 
 
 ### 5 October continuation — official App deployment, live logs and normal restart
 
 The corrected878 official server and accepted320/80 frontend passed one actual isolated manual Dockerfile App journey: private local Gitea exact commit → registered worker → BuildKit OCI digest → authenticated registry → owned Docker readiness → matching App/history/service/runtime logs and log snapshot → ordinary idle server restart. Four real browser checks passed,24 finished/24 completed body tasks, two runtime frames and the expected marker; no API/auth/WebSocket mocks or auth injection. PostgreSQL before/after retained one job/attempt/history, the same container/build logs and seven durable state hashes. The old in-memory snapshot returned404; a new capture read the original workload marker. HTTP bodies were scanned before forwarding112+7responses with zero scan/unknown-transport/forward-before-scan violations. Root independently checked29 Docker identity/name/UUID absences plus browser/config removal.
 
-The real request-context WebSocket defect was repaired with connection-owned cancellation and shutdown-aware hub registration. The regression failed on the old handler and passed after the repair;113 affected server race pass events and scoped vet passed. A128MiB linker-staging failure was retained, then a fresh512MiB compile-only run succeeded on unchanged source/compiler. Earlier request, password-parser, origin, response-observation and startup-audit failures remain preserved. V9 recorded actual pre-readiness ConnectionRefusedError separately; V8's unrecorded exception subtype remains unknown. See [scoped local acceptance](/mnt/data/cooker-roadmap-20261002/environment-refusal-history-20261004/continuation-20261004/OFFICIAL-APP-JOURNEY-ACCEPTANCE.md) and its exact source/build/runtime manifests.
+The real request-context WebSocket defect was repaired with connection-owned cancellation and shutdown-aware hub registration. The regression failed on the old handler and passed after the repair;113 affected server race pass events and scoped vet passed. A128MiB linker-staging failure was retained, then a fresh512MiB compile-only run succeeded on unchanged source/compiler. Earlier request, password-parser, origin, response-observation and startup-audit failures remain preserved. V9 recorded actual pre-readiness ConnectionRefusedError separately; V8's unrecorded exception subtype remains unknown. See scoped local acceptance (`/mnt/data/cooker-roadmap-20261002/environment-refusal-history-20261004/continuation-20261004/OFFICIAL-APP-JOURNEY-ACCEPTANCE.md`) and its exact source/build/runtime manifests.
 
 This App-only positive journey does not complete an authored native DAG, hosted Git/webhook/OAuth/MFA, selected-secret redaction, fallback startup, cross-version/rollback/crash recovery, owner activation or release. All45 packages and20 gates remain not_proven; all12 invariant definitions remain unchanged. Native Run/stage readiness and application stdout need an immutable deployment-time container receipt; that next observation contract is proposed, not implemented or executed by this acceptance. Owner4644/env/key and hosted projects were untouched; the prior owner-browser denial was not bypassed. No merge, push, tag or public publication occurred.
 
-The next local native observation slice is [accepted for implementation](/mnt/data/cooker-roadmap-20261002/environment-refusal-history-20261004/continuation-20261004/native-runtime-observation-contract-v1/ROOT-CONTRACT-REVIEW.json), with the [same-name receipt refinement](/mnt/data/cooker-roadmap-20261002/environment-refusal-history-20261004/continuation-20261004/native-runtime-observation-root-refinement-v1/ROOT-REVIEW-REFINEMENT.md). First implement optional server-owned Docker receipt capture and persistence; native routes, logs and UI follow separately. A started implementation task is not test/runtime acceptance.
+The next local native observation slice is accepted for implementation (`/mnt/data/cooker-roadmap-20261002/environment-refusal-history-20261004/continuation-20261004/native-runtime-observation-contract-v1/ROOT-CONTRACT-REVIEW.json`), with the same-name receipt refinement (`/mnt/data/cooker-roadmap-20261002/environment-refusal-history-20261004/continuation-20261004/native-runtime-observation-root-refinement-v1/ROOT-REVIEW-REFINEMENT.md`). First implement optional server-owned Docker receipt capture and persistence; native routes, logs and UI follow separately. A started implementation task is not test/runtime acceptance.
 
 
 ### 5 October2026 — native Docker receipt first slice
 
 The optional immutable container/image/run/stage receipt is implemented and locally accepted in the isolated candidate:531 affected top-level race tests/19new receipt tests, scoped vet/static main and integration-fixture compilation, then one real PostgreSQL JSONB/fresh-pool test. Seven separate liveSQL defaults skipped and are not counted as persistence proof. The failed unstarted DB fixture, exact cleanup and created-network correction are retained. No OSrestart, native status/log API, workspace control or authored DAG deployment is established. The next status-only service is under review, including configuration versus current health.
 
-Evidence: [native receipt checks](/mnt/data/cooker-roadmap-20261002/environment-refusal-history-20261004/continuation-20261004/NATIVE-RECEIPT-CHECKS.md). All45package/20gate completion statuses and12invariant definitions are unchanged. No owner/provider, credential/key/domain, integration/release or publication changes.
+Evidence: native receipt checks (`/mnt/data/cooker-roadmap-20261002/environment-refusal-history-20261004/continuation-20261004/NATIVE-RECEIPT-CHECKS.md`). All45package/20gate completion statuses and12invariant definitions are unchanged. No owner/provider, credential/key/domain, integration/release or publication changes.
 
 
 ### 5 October 2026 — native status service and authenticated HTTP locally accepted
 
 The optional native Docker receipt now supports a read-only status service and `GET /api/v1/pipelines/:id/runs/:runId/stages/:stageId/runtime`, with existing authenticated read roles including viewers. Cooker resolves retained accepted run/stage/image identity and the exact receipt container ID; edited definitions do not replace that authority. Missing, legacy, imported, unsupported or unverifiable subjects stay unavailable. Recorded deployment success, current container state and Docker health are distinct; a configured check without a result remains unknown. No synthetic App or workload is created.
 
-The frozen888 service source passed **428 top-level tests / 1,085 pass events / all17 new cases**. The frozen891 HTTP source passed **297 top-level tests / 467 pass events / all9 new cases once**. Affected race tests, scoped vet and static builds passed with zero failures/skips; both official main binaries remain unstarted. Real registered HTTP handlers, roles and task-owned CLI/record fixtures were exercised. These are scoped local checks, not actual authored native DAG, native logs, live workspace, owner or hosted-provider acceptance. Root independently checked six exact resource/UUID absences per campaign. [Dated acceptance and exact evidence](/mnt/data/cooker-roadmap-20261002/environment-refusal-history-20261004/continuation-20261004/NATIVE-STATUS-HTTP-ACCEPTANCE.md).
+The frozen888 service source passed **428 top-level tests / 1,085 pass events / all17 new cases**. The frozen891 HTTP source passed **297 top-level tests / 467 pass events / all9 new cases once**. Affected race tests, scoped vet and static builds passed with zero failures/skips; both official main binaries remain unstarted. Real registered HTTP handlers, roles and task-owned CLI/record fixtures were exercised. These are scoped local checks, not actual authored native DAG, native logs, live workspace, owner or hosted-provider acceptance. Root independently checked six exact resource/UUID absences per campaign. Dated acceptance and exact evidence (`/mnt/data/cooker-roadmap-20261002/environment-refusal-history-20261004/continuation-20261004/NATIVE-STATUS-HTTP-ACCEPTANCE.md`).
 
 The next backend task is the five-path native/App shared-cache service logs implementation, while frontend status/log controls are being prepared. Native logs tests, live interface checks and the authored Git source → queued worker → checkout → image digest → Docker status/service logs journey remain open. Earlier first-slice/status-pending paragraphs are historical; this dated supplement updates those sub-slices only.
 
@@ -956,8 +956,8 @@ All **45 package / 20 gate completion fields remain `not_proven`**, with all **1
 
 The official native Build → Push → Docker deploy journey is now accepted in an isolated local campaign, with runtime status, redacted snapshots/downloads/live logs, genuine administrator/operator/viewer checks and an ordinary same-database/key restart. Actual87320 exited0:66API assertions+2readiness checks,10realbrowser checks,4nativeframes,39/39 finished body tasks with no unread bodies. Six encrypted-row hashes stayed unchanged; one job/attempt/run/history remained. Exact resource cleanup is verified. Backend898/helper900-v5/frontend331/bundle81 are separately bound; earlier affected-Go and two-theme synthetic UI checks retain their own scopes.
 
-[Read the acceptance and limits](/mnt/data/cooker-roadmap-20261002/environment-refusal-history-20261004/continuation-20261004/NATIVE-DAG-JOURNEY-ACCEPTANCE.md). Prior log-work preparation checkpoints are historical for this named slice. Three failed attempts remain failed and retained; the accepted observer normalizes empty actor groups and uses genuine protected deep-link sign-in so pending overview responses are not lost across test navigation. No product bytes or acceptance predicates were relaxed for those harness corrections.
+Read the acceptance and limits (`/mnt/data/cooker-roadmap-20261002/environment-refusal-history-20261004/continuation-20261004/NATIVE-DAG-JOURNEY-ACCEPTANCE.md`). Prior log-work preparation checkpoints are historical for this named slice. Three failed attempts remain failed and retained; the accepted observer normalizes empty actor groups and uses genuine protected deep-link sign-in so pending overview responses are not lost across test navigation. No product bytes or acceptance predicates were relaxed for those harness corrections.
 
-**Next:** [real Gitea automatic native branch deployment and authenticated receiver dedupe](/mnt/data/cooker-roadmap-20261002/environment-refusal-history-20261004/continuation-20261004/native-gitea-automation-preparation-v1/CONTRACT.md). That packet is source-reviewed preparation, with no driver/helper or automatic execution yet. It builds on the now-accepted manual native chain. Review-required rules, tags/edits/revocation, hosted GitHub/GitLab, owner/Vercel/OAuth/MFA, process-loss/fallback/cross-version/restore and release gates stay separate. The full45package/20gate roadmap remains unproven; their definitions, completion fields and12invariants are unchanged.
+**Next:** real Gitea automatic native branch deployment and authenticated receiver dedupe (`/mnt/data/cooker-roadmap-20261002/environment-refusal-history-20261004/continuation-20261004/native-gitea-automation-preparation-v1/CONTRACT.md`). That packet is source-reviewed preparation, with no driver/helper or automatic execution yet. It builds on the now-accepted manual native chain. Review-required rules, tags/edits/revocation, hosted GitHub/GitLab, owner/Vercel/OAuth/MFA, process-loss/fallback/cross-version/restore and release gates stay separate. The full45package/20gate roadmap remains unproven; their definitions, completion fields and12invariants are unchanged.
 
 Process-tracing preparation previously failed automatic approval review for possible cybersecurity risk. No tracing test ran, and that refusal is not bypassed by this ordinary-restart proof.

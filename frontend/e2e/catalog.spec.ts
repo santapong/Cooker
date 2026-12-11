@@ -145,7 +145,7 @@ test('provider detail remains readable at 320px and has no serious accessibility
 test('deployment deep links select exact history and missing ids never substitute production', async ({ page }) => {
   await catalog(page);
   await page.goto('/pipelines/synced/vflow_fixture?deployment=preview-new');
-  const graph = page.locator('.catalog-flow-panel');
+  const graph = page.getByRole('region', { name: 'vercel deployment flow', exact: true });
   await expect(graph.getByText('Source not reported', { exact: true })).toBeVisible();
   await expect(graph.getByText('Uploaded Cooker landing bundle', { exact: true })).toHaveCount(0);
   await page.goto('/pipelines/synced/vflow_fixture?deployment=not-retained');

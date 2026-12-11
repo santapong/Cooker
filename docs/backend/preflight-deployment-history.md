@@ -22,6 +22,6 @@ The latest attempt remains visible in history. Existing runtime inspection conti
 
 ## Verification boundary
 
-See the [local repair handoff](/mnt/data/cooker-roadmap-20261002/environment-refusal-history-20261004/README.md) for exact source overlays, baseline reproduction, tests, retained failures and pending runtime/compatibility gates. The prior [eight-case campaign](/mnt/data/cooker-roadmap-20261002/dockerfile-environment-bindings/runtime-20261003/RUNTIME-HANDOFF-v5.md) observed the original missing-history behavior; those immutable results are not retroactively changed.
+See the local repair handoff (`/mnt/data/cooker-roadmap-20261002/environment-refusal-history-20261004/README.md`) for exact source overlays, baseline reproduction, tests, retained failures and pending runtime/compatibility gates. The prior eight-case campaign (`/mnt/data/cooker-roadmap-20261002/dockerfile-environment-bindings/runtime-20261003/RUNTIME-HANDOFF-v5.md`) observed the original missing-history behavior; those immutable results are not retroactively changed.
 
 No migration is needed. New reason-aware marker recovery is not automatically supported by the previously prepared registry-only fallback. Combined official-server/worker, compatible fallback, owner UI and full SEC-01/R1 release acceptance remain separate gates.

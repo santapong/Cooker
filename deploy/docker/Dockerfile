@@ -33,7 +33,7 @@ ENV VITE_OIDC_ENABLED=$VITE_OIDC_ENABLED \
 RUN npm run build
 
 # --- Backend build ---
-FROM golang:1.27.3-alpine AS backend-build
+FROM golang:1.27.5-alpine AS backend-build
 WORKDIR /app/backend
 COPY backend/go.mod backend/go.sum* ./
 RUN go mod download
@@ -57,12 +57,12 @@ FROM alpine:3.24
 # defaults). UAT compose passes the host's docker group GID via
 # group_add so this user can still access the bind-mounted
 # /var/run/docker.sock; see docker-compose.uat.yml and Makefile.
-ARG KUBECTL_VERSION=v1.37.2
+ARG KUBECTL_VERSION=v1.37.4
 # L (multi-arch): use ARG TARGETARCH so `docker buildx build --platform`
 # works correctly. BuildKit sets TARGETARCH automatically (amd64, arm64,
 # etc.) when building for a non-native platform. Without this, a cross-
 # platform build would download the amd64 binary into an arm64 image.
-ARG TARGETARCH=amd64
+ARG TARGETARCH
 # The alpine:3.24 base tag locks the apk package set. Pinning
 # individual apk versions on top of that is fragile because the
 # 3.19 line backports security fixes (so the -rN revision floats
@@ -75,12 +75,15 @@ ARG TARGETARCH=amd64
 # Fetch kubectl and verify against the upstream-published SHA256 so a
 # compromised mirror or in-flight tampering cannot inject a malicious
 # binary that would run with docker.sock and kubeconfig access.
-RUN apk add --no-cache ca-certificates git docker-cli docker-cli-compose \
+# Apply security revisions published after the base image was built.
+RUN apk upgrade --no-cache \
+ && apk add --no-cache ca-certificates git docker-cli docker-cli-compose \
  && docker compose version \
+ && kubectl_arch="${TARGETARCH:-amd64}" \
  && wget -qO /usr/local/bin/kubectl \
-      https://dl.k8s.io/release/${KUBECTL_VERSION}/bin/linux/${TARGETARCH}/kubectl \
+      https://dl.k8s.io/release/${KUBECTL_VERSION}/bin/linux/${kubectl_arch}/kubectl \
  && wget -qO /tmp/kubectl.sha256 \
-      https://dl.k8s.io/release/${KUBECTL_VERSION}/bin/linux/${TARGETARCH}/kubectl.sha256 \
+      https://dl.k8s.io/release/${KUBECTL_VERSION}/bin/linux/${kubectl_arch}/kubectl.sha256 \
  && echo "$(cat /tmp/kubectl.sha256)  /usr/local/bin/kubectl" | sha256sum -c - \
  && rm /tmp/kubectl.sha256 \
  && chmod +x /usr/local/bin/kubectl \
