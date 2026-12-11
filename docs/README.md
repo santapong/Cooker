@@ -1,3 +1,5 @@
+<img src="../frontend/src/assets/cooker-b3.svg" width="76" height="58" alt="Cooker Soft Toque">
+
 # Cooker Documentation
 
 The September 2026 GitHub Compose and frontend changes are implemented on

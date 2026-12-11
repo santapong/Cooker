@@ -2,7 +2,9 @@ package vercel
 
 import (
 	"context"
+	"crypto/sha256"
 	"database/sql"
+	"encoding/hex"
 	"encoding/json"
 	"errors"
 	"net/http"
@@ -122,13 +124,39 @@ func TestLandingOnlyPublicAllowlist(t *testing.T) {
 		t.Fatal(err)
 	}
 	allowed := map[string]bool{
-		"index.html":                          true,
-		"styles.css":                          true,
-		"main.js":                             true,
-		"assets/tokens.css":                   true,
-		"assets/cooker-theme.css":             true,
-		"assets/favicon.svg":                  true,
-		"assets/cooker-open-workbench-v1.png": true,
+		"index.html": true, "styles.css": true, "kitchen.css": true,
+		"kitchen-page.js": true, "kitchen-motion.js": true,
+		"assets/cooker-b3.svg": true, "assets/favicon.svg": true, "assets/cooker-theme.css": true,
+		"assets/cooker-kitchen-paths-v2.png": true, "assets/cooker-recipe-desk.png": true,
+		"assets/cooker-service-pass.png": true, "vendor/ogl/LICENSE.txt": true,
+	}
+	for _, module := range []string{
+		"core/Geometry", "core/Mesh", "core/Program", "core/Renderer", "core/Transform",
+		"math/Euler", "math/Mat3", "math/Mat4", "math/Quat", "math/Vec3",
+		"math/operations/EulerFunc", "math/operations/Mat3Func", "math/operations/Mat4Func",
+		"math/operations/QuatFunc", "math/operations/Vec3Func", "math/operations/Vec4Func",
+	} {
+		allowed["vendor/ogl/src/"+module+".js"] = true
+	}
+	var manifest struct {
+		ArtifactSHA256 string `json:"artifactSHA256"`
+		Files          map[string]struct {
+			Bytes  int    `json:"bytes"`
+			SHA256 string `json:"sha256"`
+		} `json:"files"`
+	}
+	data, err := os.ReadFile("landing/SOURCE.json")
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err := json.Unmarshal(data, &manifest); err != nil {
+		t.Fatal(err)
+	}
+	if manifest.Files["assets/favicon.svg"] != manifest.Files["assets/cooker-b3.svg"] {
+		t.Fatal("legacy favicon URL must serve the B3 mark")
+	}
+	if a.SHA256 != manifest.ArtifactSHA256 || len(allowed) != len(manifest.Files) {
+		t.Fatal("embedded publication differs from its generated manifest")
 	}
 	if a.FileCount != len(allowed) || a.Bytes <= 0 || len(a.SHA256) != 64 {
 		t.Fatalf("bad artifact: %+v", a)
@@ -139,6 +167,11 @@ func TestLandingOnlyPublicAllowlist(t *testing.T) {
 	for _, f := range files {
 		if !allowed[f.Path] {
 			t.Fatal("file outside the landing-only allowlist", f.Path)
+		}
+		record := manifest.Files[f.Path]
+		digest := sha256.Sum256(f.Data)
+		if record.Bytes != len(f.Data) || record.SHA256 != hex.EncodeToString(digest[:]) {
+			t.Errorf("embedded bytes differ from manifest for %s", f.Path)
 		}
 		delete(allowed, f.Path)
 	}
@@ -161,6 +194,7 @@ func TestLandingPreviewExcludesPrototypePagesAndPrivateMetadata(t *testing.T) {
 		"assets/login-console.jpg", "assets/login-focused.jpg", "assets/login-paper.jpg",
 		"assets/login-split.jpg", "assets/login-workshop.jpg", "assets/login-workshop-art.png",
 		"examples/n8n-queue/README.md", "examples/n8n-queue/compose.yaml", "examples/n8n-queue/env.example",
+		"assets/cooker-open-workbench-v1.png", "vendor/ogl/manifest.json",
 		"SOURCE.json", "manifest.json", "build.py", "build_landing.py", ".git/config",
 	} {
 		t.Run(path, func(t *testing.T) {

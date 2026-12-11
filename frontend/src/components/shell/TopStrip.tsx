@@ -4,6 +4,7 @@ import { useAuth } from '../../auth/OIDCProvider';
 import { useCapabilitiesStore } from '../../stores/capabilitiesStore';
 import { useUIStore, type ThemeMode } from '../../stores/uiStore';
 import Badge from '../ui/Badge';
+import CookerMark from '../brand/CookerMark';
 import { CalmIcon, LogoutIcon } from '../icons';
 import { buildBreadcrumb } from './breadcrumb';
 
@@ -35,7 +36,10 @@ export default function TopStrip({ onOpenNavigation, onSearch, theme }: { onOpen
 
   return (
     <header className="strip">
-      <button type="button" className="strip-iconbtn mobile-navigation" aria-label="Open workspace navigation" onClick={onOpenNavigation}>☰</button>
+      <button type="button" className="strip-iconbtn mobile-navigation" aria-label="Open workspace navigation" aria-haspopup="dialog" onClick={onOpenNavigation}>
+        <CookerMark hatOnly />
+        <span aria-hidden="true">☰</span>
+      </button>
       <nav className="strip-crumbs" aria-label="Breadcrumb">
         <ol>
           {crumbs.map((crumb, i) => {

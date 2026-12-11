@@ -1,35 +1,121 @@
 {
-  "source": "Cooker-landing/website/dist-landing",
-  "build": "Cooker-landing/website/build_landing.py",
+  "source": "website",
+  "brandSource": "frontend/src/assets/cooker-b3.svg",
+  "build": "python3 scripts/sync-cooker-landing.py --write",
   "scope": "landing-only",
+  "artifactSHA256": "6da6d9ea4108c1a80dd0b93f72e69db915c5c276d6293e0d26bf2826b620cffd",
   "files": {
+    "assets/cooker-b3.svg": {
+      "bytes": 10358,
+      "sha256": "56753b09dfefa1434f29345a54982460491c5dfc6a26419ff4e1b73c9997caaf"
+    },
+    "assets/cooker-kitchen-paths-v2.png": {
+      "bytes": 2694116,
+      "sha256": "fdc9f0667db93e8e5a74db3ce080efc64dbb43ae68cc7beac8d711f1f56e30ec"
+    },
+    "assets/cooker-recipe-desk.png": {
+      "bytes": 2409532,
+      "sha256": "986f889dd3858a6c268644b7451dd2f927d81101dd3951d228e71894e84339a6"
+    },
+    "assets/cooker-service-pass.png": {
+      "bytes": 2047777,
+      "sha256": "2533edb1cb6d0089f1fcc5a977be039b75fcf089caabe59d58d32f6eb00e893b"
+    },
+    "assets/cooker-theme.css": {
+      "bytes": 1893,
+      "sha256": "83bbaf6e0481f54ca516e21e537818a04a93f72d5eea81b04ef6503ba81ff095"
+    },
+    "assets/favicon.svg": {
+      "bytes": 10358,
+      "sha256": "56753b09dfefa1434f29345a54982460491c5dfc6a26419ff4e1b73c9997caaf"
+    },
     "index.html": {
-      "bytes": 23129,
-      "sha256": "1503c9fffd597553e9d5d373dfc88e9c31abe20450cee4ec8feec9c4a73d4170"
+      "bytes": 19686,
+      "sha256": "aa6a3358497cc2718748bb9fc0dd4e6370d6f2a233993240d39292abe14cfc6d"
+    },
+    "kitchen-motion.js": {
+      "bytes": 6860,
+      "sha256": "828f86f6043d61fb8e1caa5b962a103a097319d3bedc4f6661343ae3c415755d"
+    },
+    "kitchen-page.js": {
+      "bytes": 9290,
+      "sha256": "719ae8f08632fef91896afb684acad9569ec0f93913f94aada6c8ef05609cf19"
+    },
+    "kitchen.css": {
+      "bytes": 9350,
+      "sha256": "1b1caa462720929b61938fdcc9c00f3e91083c20931b30bd16282af395fa38bf"
     },
     "styles.css": {
       "bytes": 29217,
       "sha256": "5c3fe2ea684bbe321ac103fdd91e47955d97b1b39a776e3c4c1bd6445b96dfe2"
     },
-    "main.js": {
-      "bytes": 6287,
-      "sha256": "cbd6506117ec559375ed67f042e011a5f9cadf7257dc8a8e3ea11b381d6aca39"
+    "vendor/ogl/LICENSE.txt": {
+      "bytes": 1212,
+      "sha256": "ebe129e476623b5abb5c67e959d9dd1daf192bf8fccf8ed0ec2ad84a5d47a1a5"
     },
-    "assets/tokens.css": {
-      "bytes": 1782,
-      "sha256": "288aac0b70ae38e25504daa0979e227f22f5772450d7824d12a31281cfbda28f"
+    "vendor/ogl/src/core/Geometry.js": {
+      "bytes": 10815,
+      "sha256": "b38b6be72e7b0bf0ca5a273eb60df06cd6bd23429b8441f918e9c1b182d49c04"
     },
-    "assets/cooker-theme.css": {
-      "bytes": 1712,
-      "sha256": "0ad46a6f8ebd31cf4e84fafd4bc5a31667a03676dec8d9c7f62e2f14d9e226df"
+    "vendor/ogl/src/core/Mesh.js": {
+      "bytes": 2733,
+      "sha256": "87ee0f924b3b7531ab18f21b2bb8afda8f180f8d52f100596d723368dccb87f4"
     },
-    "assets/favicon.svg": {
-      "bytes": 438,
-      "sha256": "f3c17774568957a9d5c9e2b06a9279e343c3d7f9928cd8efb8460bb93a2132dd"
+    "vendor/ogl/src/core/Program.js": {
+      "bytes": 12277,
+      "sha256": "f29c2901d2abd7be08402c710b09d1cf4677e802a4b3ce448594c3b3b48d2d72"
     },
-    "assets/cooker-open-workbench-v1.png": {
-      "bytes": 1302927,
-      "sha256": "8f1969573e044ae68aa4efb48c1e52cd1e0a2a803809bab10e5e177971de9ac9"
+    "vendor/ogl/src/core/Renderer.js": {
+      "bytes": 14512,
+      "sha256": "615e688ddfe3c669e3f2ba1d0ecf8ed0485fc5ee064eac32230c58c5d40262b1"
+    },
+    "vendor/ogl/src/core/Transform.js": {
+      "bytes": 2842,
+      "sha256": "83d6add0dc37a6c8ef96cd112934ed35bf33835aabbe89c14f85a4f80e2bce54"
+    },
+    "vendor/ogl/src/math/Euler.js": {
+      "bytes": 2389,
+      "sha256": "85f6caaeae599f486515cc16b0240de4e03baf75e5d7444b23785913df741785"
+    },
+    "vendor/ogl/src/math/Mat3.js": {
+      "bytes": 1624,
+      "sha256": "babf4edcac58c16bd4f9e24e30368534c8628a07db01379d5c58ce80c5182edc"
+    },
+    "vendor/ogl/src/math/Mat4.js": {
+      "bytes": 4533,
+      "sha256": "9a281c0ac74987b1a7368afe12743a7ff0e6cc2cf41aab1042614f1e8a69fc96"
+    },
+    "vendor/ogl/src/math/Quat.js": {
+      "bytes": 3646,
+      "sha256": "4dcc95679cd0c86e125c4c19f632b37257d3fbc6f634930bd7480ccc09447bf4"
+    },
+    "vendor/ogl/src/math/Vec3.js": {
+      "bytes": 3618,
+      "sha256": "a586c976b5703ed68774934ee214963330c88829641bb5c76e9560d70c6eac92"
+    },
+    "vendor/ogl/src/math/operations/EulerFunc.js": {
+      "bytes": 2094,
+      "sha256": "56f44178c29e64494c9fea9bc72b3574546201b0aed21aab7470bf74827f18d5"
+    },
+    "vendor/ogl/src/math/operations/Mat3Func.js": {
+      "bytes": 11097,
+      "sha256": "c24f81aea1a9b4b62ebea37aabef2bc96e88d20c357adf07eda4a71bcca4e96d"
+    },
+    "vendor/ogl/src/math/operations/Mat4Func.js": {
+      "bytes": 26642,
+      "sha256": "3c6af31af0a96e1c3bba9655b7afc5e490f569364293780415a712c82fa6718f"
+    },
+    "vendor/ogl/src/math/operations/QuatFunc.js": {
+      "bytes": 10660,
+      "sha256": "25d57a0d2e470a4097e7fb188add6b1d78d4188586dd4b244ca5f58bc5835231"
+    },
+    "vendor/ogl/src/math/operations/Vec3Func.js": {
+      "bytes": 9673,
+      "sha256": "1e1cbb442fa6661b4b8eeff69f2d56dd3468f8999271120bcd77f2a5bad1b56b"
+    },
+    "vendor/ogl/src/math/operations/Vec4Func.js": {
+      "bytes": 2916,
+      "sha256": "9fc2276648e34f1dbe6993b3695c192f98abd413b4742e3e63abd4a46d3fef7a"
     }
   }
 }

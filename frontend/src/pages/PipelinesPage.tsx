@@ -8,7 +8,7 @@ import { ChartRows, type ChartRow, type ChartStatus } from '../components/list/S
 import MiniConstellation from '../components/porthole/MiniConstellation';
 import { usePortholeTransition } from '../hooks/usePortholeTransition';
 import { useCatalog } from '../hooks/useCatalog';
-import { usePageHeading } from '../hooks/usePageHeading';
+import WorkspacePageLead from '../components/shell/WorkspacePageLead';
 import { pushToast } from '../stores/toastStore';
 import CatalogFilters from '../components/catalog/CatalogFilters';
 import { CatalogPaging, DeploymentLinks, Freshness, SourceNotices } from '../components/catalog/CatalogShared';
@@ -25,7 +25,6 @@ export function runChartStatus(run?: PipelineRun): ChartStatus {
   return 'idle';
 }
 export default function PipelinesPage() {
-  const heading = usePageHeading();
   const open = usePortholeTransition();
   const navigate = useNavigate();
   const { user } = useAuth();
@@ -67,22 +66,28 @@ export default function PipelinesPage() {
     const definition = p.nativePipelineId ? definitions[p.nativePipelineId] : undefined;
     const href = catalogPipelineHref(p);
     const run = p.nativePipelineId ? runs[p.nativePipelineId] : undefined;
-    return { id: p.id, name: p.name, status: runChartStatus(run), href, onOpen: (element) => open(href, element), thumb: definition ? <MiniConstellation stages={definition.stages ?? []} edges={definition.edges ?? []} statuses={new Map((run?.stageRuns ?? []).map((stage) => [stage.stageId, stage.status]))} /> : undefined, meta: [p.stages !== undefined || definition ? `${p.stages ?? definition?.stages?.length} stages` : 'Stage count unavailable', 'Cooker DAG', deploymentLabel(p.latestDeployment?.status)], trailing: p.latestDeployment ? <DeploymentLinks deployment={p.latestDeployment} /> : undefined };
+    return {
+      id: p.id, name: p.name, status: runChartStatus(run), href,
+      onOpen: (element) => open(href, element),
+      thumb: definition ? <MiniConstellation stages={definition.stages ?? []} edges={definition.edges ?? []} statuses={new Map((run?.stageRuns ?? []).map((stage) => [stage.stageId, stage.status]))} /> : undefined,
+      meta: [
+        p.stages !== undefined || definition ? `${p.stages ?? definition?.stages?.length} stages` : 'Stage count unavailable',
+        'Cooker DAG', deploymentLabel(p.latestDeployment?.status),
+      ],
+      trailing: <div className="pipeline-row-links">
+        {p.nativePipelineId && <Link to={'/runs?' + new URLSearchParams({ pipeline: p.nativePipelineId })} aria-label={`Run history for ${p.name}`}>Run history</Link>}
+        {p.latestDeployment && <DeploymentLinks deployment={p.latestDeployment} />}
+      </div>,
+    };
   });
   return (
-    <div className="workspace-page">
-      <header className="workspace-page-head">
-        <div>
-          <h1 ref={heading} tabIndex={-1}>Pipelines</h1>
-          <p>Define the steps Cooker should run, from building an image to reviewing a release.</p>
-        </div>
-        <div className="workspace-actions">
+    <div className="workspace-page workspace-entry">
+      <WorkspacePageLead title="Pipelines" description="Build and review your pipeline graphs. Open a pipeline’s run history to see what happened.">
           <button className="hud-btn" disabled={state.loading} onClick={state.refresh}>Refresh</button>
           {canCreate && !creating && (
             <button type="button" ref={createTrigger} className="hud-btn hud-btn-primary" onClick={() => setCreating(true)}>＋ New pipeline</button>
           )}
-        </div>
-      </header>
+      </WorkspacePageLead>
       {canCreate && creating && <NewPipelineForm onCreated={created} onCancel={cancelCreation} />}
       <CatalogFilters pipelines value={query} onChange={setQuery} providers={[...new Set((state.data?.items ?? []).map((item) => item.provider))]} />
       <SourceNotices sources={state.data?.sources} />
@@ -90,9 +95,8 @@ export default function PipelinesPage() {
       {state.loading ? <p role="status">Loading pipelines…</p> : (
         <>
           {native.length > 0 && (
-            <section>
+            <section className="pipeline-catalog-section">
               <h2>Cooker pipelines</h2>
-              <p className="workspace-note">Open a pipeline to inspect its steps, edit the graph, or start a run.</p>
               {definitionError && <p role="status">Some graph previews are unavailable. Open the pipeline to inspect it.</p>}
               <ChartRows rows={rows} />
             </section>
