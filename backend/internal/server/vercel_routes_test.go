@@ -13,6 +13,7 @@ import (
 	"github.com/gin-gonic/gin"
 	"github.com/santapong/cooker/internal/auth"
 	"github.com/santapong/cooker/internal/auth/local"
+	"github.com/santapong/cooker/internal/catalog"
 	"github.com/santapong/cooker/internal/config"
 	"github.com/santapong/cooker/internal/crypto"
 	"github.com/santapong/cooker/internal/handler"
@@ -131,6 +132,21 @@ func TestVercelRegisteredRoutesAuthenticateAndSync(t *testing.T) {
 	w = send(router, viewerToken, "GET", "/api/v1/integrations/vercel", "")
 	if w.Code != 200 || !strings.Contains(w.Body.String(), "dpl_fixture") {
 		t.Fatal(w.Code, w.Body.String())
+	}
+	var view vercel.View
+	if err := json.Unmarshal(w.Body.Bytes(), &view); err != nil || len(view.Projects) != 1 || len(view.Deployments) != 1 {
+		t.Fatal("expected one imported project and deployment", err)
+	}
+	flowID := view.Projects[0].CatalogPipelineID
+	if !strings.HasPrefix(flowID, "vflow_") {
+		t.Fatal("missing catalog flow for selected project")
+	}
+	w = send(router, viewerToken, "GET", "/api/v1/catalog/pipelines/"+flowID, "")
+	var detail catalog.PipelineDetail
+	if w.Code != http.StatusOK || json.Unmarshal(w.Body.Bytes(), &detail) != nil ||
+		detail.Pipeline.ID != flowID || len(detail.Deployments) != 1 ||
+		detail.Deployments[0].ID != view.Deployments[0].ID || detail.Pipeline.Capabilities.Deploy {
+		t.Fatal("Cloud link did not resolve the synchronized read-only deployment", w.Code)
 	}
 	w = send(router, viewerToken, "POST", base+"/"+id+"/sync", "")
 	if w.Code != 403 {

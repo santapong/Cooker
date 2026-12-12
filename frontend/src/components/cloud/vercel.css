@@ -10,6 +10,8 @@
 .vercel-history { display: grid; gap: var(--sp-3); list-style: none; margin: 0; padding: 0; }
 .vercel-history .vercel-card { display: grid; gap: 10px; }
 .vercel-history a { overflow-wrap: anywhere; }
+.vercel-history-links { display: flex; flex-wrap: wrap; gap: 4px 22px; align-items: center; }
+.vercel-history-links a { display: inline-flex; align-items: center; gap: 6px; min-height: 36px; }
 .vercel-hint { font-size: 12px; color: var(--ink-3); line-height: 1.6; }
 .vercel-inline-link { text-decoration: underline; text-underline-offset: 3px; }
 .vercel-review-details { display: grid; grid-template-columns: minmax(90px, 150px) minmax(0, 1fr); gap: 10px 16px; margin: 0; font-size: 13px; }

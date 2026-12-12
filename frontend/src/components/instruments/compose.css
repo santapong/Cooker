@@ -1,3 +1,8 @@
+/* Share the available height with the shell footer instead of scrolling both. */
+.shell-main:has(> .compose-workspace) {
+  display: grid;
+  grid-template: minmax(0, 1fr) auto / minmax(0, 1fr);
+}
 .editor.compose-workspace { display: grid; grid-template-columns: 280px minmax(0, 1fr); gap: 20px; }
 .compose-library { display: flex; flex-direction: column; gap: 18px; min-height: 0; padding: 8px 20px 8px 0; border-right: 1px solid var(--line); overflow: auto; }
 .compose-library-heading { display: flex; align-items: center; gap: 12px; }
@@ -33,6 +38,8 @@ p.compose-muted { margin: 4px 0 0; }
 .compose-file-form .input { width: 220px; }
 .compose-map-file { display: block; margin-top: 8px; color: var(--ink-3); text-transform: none; letter-spacing: 0; overflow-wrap: anywhere; }
 .compose-map-footer { flex-direction: column; align-items: flex-start; }
+/* Keep focus scrolling inside the inspector so saving never pans the graph. */
+.porthole.compose-porthole { overflow: clip; }
 .compose-porthole .hud-tl { max-width: calc(100% - 52px); }
 .compose-porthole .hud-stats { text-align: left; }
 .compose-porthole .run-canvas { position: absolute; left: 0; right: 0; }

@@ -217,6 +217,21 @@ test('refreshes the snapshot automatically and preserves visible last-good histo
   await expect(list).toHaveCount(0);
 });
 
+test('a failed sync cannot replace a denied follow-up inventory read', async ({ page }) => {
+  const fixture = await setup(page);
+  await page.goto('/cloud');
+  const list = page.getByRole('list', { name: 'Vercel deployment history' });
+  await expect(list.getByRole('listitem')).toHaveCount(2);
+  fixture.failSync();
+  await page.route('**/api/v1/integrations/vercel', route =>
+    route.fulfill({ status: 403, json: { error: 'Inventory read access revoked' } }));
+  await page.getByRole('button', { name: 'Sync now', exact: true }).click();
+  await expect(list).toHaveCount(0);
+  await expect(page.getByText('Inventory read access revoked', { exact: true })).toBeVisible();
+  await expect(page.getByText('Vercel token is no longer authorized', { exact: false })).toHaveCount(0);
+  expect(fixture.writes).toEqual([{ method: 'SYNC' }]);
+});
+
 test('viewers can read deployment history without connection or sync controls', async ({ page }) => {
   const fixture = await setup(page, { viewer: true });
   await page.goto('/cloud');

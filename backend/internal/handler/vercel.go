@@ -6,6 +6,7 @@ import (
 	"strconv"
 
 	"github.com/gin-gonic/gin"
+	"github.com/santapong/cooker/internal/catalog"
 	"github.com/santapong/cooker/internal/provider/vercel"
 )
 
@@ -57,6 +58,17 @@ func (h *Handler) GetVercelView(c *gin.Context) {
 	if err != nil {
 		vercelError(c, err)
 		return
+	}
+	identities := make(map[string]vercel.Identity, len(view.Connections))
+	for _, connection := range view.Connections {
+		identities[connection.ID] = connection.Identity
+	}
+	for i := range view.Projects {
+		project := &view.Projects[i]
+		identity := identities[project.ConnectionID]
+		if identity.Scope != "" && identity.ID != "" && project.ID != "" {
+			project.CatalogPipelineID = catalog.VercelFlowID(identity, project.ID)
+		}
 	}
 	c.JSON(http.StatusOK, view)
 }
