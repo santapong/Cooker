@@ -41,5 +41,13 @@
   --cooker-light-warning: #914112;
 }
 
-/* Selected Ready Block beside the existing product wordmark. */
+/* The public header uses the full B3 lettering and inherits its surface ink. */
+.cooker-b3-lockup {
+  display: block;
+  flex: none;
+  max-width: 100%;
+  height: auto;
+}
+
+/* Ready Block remains available for the archived login design studies. */
 .cooker-brand-icon { width:32px; height:32px; display:inline-block; vertical-align:middle; flex:none; margin-right:8px; }
