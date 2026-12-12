@@ -28,13 +28,17 @@ export default function VercelDeployments() {
     const current = ++request.current;
     try {
       const result = await vercelApi.snapshot();
-      if (mounted.current && current === request.current) { setSnapshot(result); setError(''); }
+      if (!mounted.current || current !== request.current) return false;
+      setSnapshot(result);
+      setError('');
+      return true;
     } catch (e) {
       if (mounted.current && current === request.current) {
         const transient = e instanceof TypeError || (e instanceof ApiError && (e.status === 408 || e.status === 429 || e.status >= 500));
         if (!transient) setSnapshot(null);
         setError(e instanceof Error ? e.message : 'Could not refresh Vercel history.');
       }
+      return false;
     } finally { if (mounted.current && current === request.current) setLoading(false); }
   }, []);
   useEffect(() => {
@@ -48,8 +52,8 @@ export default function VercelDeployments() {
     setBusy(id); setError('');
     try {
       const result = await vercelApi.sync(id);
-      await fetch();
-      if (mounted.current && result.connection.syncError) setError(result.connection.syncError);
+      const refreshed = await fetch();
+      if (refreshed && mounted.current && result.connection.syncError) setError(result.connection.syncError);
     } catch (e) { if (mounted.current) setError(e instanceof Error ? e.message : 'Could not sync Vercel.'); }
     finally { if (mounted.current) setBusy(''); }
   }
@@ -75,12 +79,21 @@ export default function VercelDeployments() {
           const url = vercelDeploymentURL(deployment.url);
           const connection = connections.find((item) => item.id === deployment.connectionId);
           const project = projects.find((item) => item.id === deployment.projectId && item.connectionId === deployment.connectionId);
+          const flowId = connection?.projectIds.includes(deployment.projectId) && project?.catalogPipelineId;
           return <li key={`${deployment.connectionId}:${deployment.id}`} className="vercel-card">
             <div className="vercel-heading"><h3>{project?.name ?? deployment.name}</h3><Badge variant={status.variant}>{status.label}</Badge></div>
             <div className="vercel-meta">{connection?.name ?? deployment.connectionId} · {deployment.target || 'preview'} · <time dateTime={deployment.createdAt} title={deployment.createdAt}>{timeAgo(deployment.createdAt)}</time></div>
             {(deployment.gitBranch || deployment.gitCommitSHA) && <div className="vercel-meta">{deployment.gitBranch}{deployment.gitBranch && deployment.gitCommitSHA ? ' · ' : ''}<code title={deployment.gitCommitSHA}>{deployment.gitCommitSHA?.slice(0, 12)}</code></div>}
             <div className="vercel-meta">Deployment <code>{deployment.id}</code></div>
-            {url ? <a href={url} target="_blank" rel="noopener noreferrer">Open deployment ↗</a> : <span className="vercel-meta">Deployment link unavailable</span>}
+            <div className="vercel-history-links">
+              {flowId && deployment.id && (
+                <Link to={`/pipelines/synced/${encodeURIComponent(flowId)}?deployment=${encodeURIComponent(deployment.id)}`}
+                  aria-label={`View project DAG for ${project?.name} · ${deployment.id}`}>
+                  View project DAG <span aria-hidden="true">→</span>
+                </Link>
+              )}
+              {url ? <a href={url} target="_blank" rel="noopener noreferrer">Open deployment ↗</a> : <span className="vercel-meta">Deployment link unavailable</span>}
+            </div>
           </li>;
         })}
       </ul>

@@ -3,7 +3,7 @@
   "brandSource": "frontend/src/assets/cooker-b3.svg",
   "build": "python3 scripts/sync-cooker-landing.py --write",
   "scope": "landing-only",
-  "artifactSHA256": "6da6d9ea4108c1a80dd0b93f72e69db915c5c276d6293e0d26bf2826b620cffd",
+  "artifactSHA256": "af7b07881b0e306d05aadf9e2aaf7ddf80fd6cb88c70c8519c42915e97576ab1",
   "files": {
     "assets/cooker-b3.svg": {
       "bytes": 10358,
@@ -30,16 +30,16 @@
       "sha256": "56753b09dfefa1434f29345a54982460491c5dfc6a26419ff4e1b73c9997caaf"
     },
     "index.html": {
-      "bytes": 19686,
-      "sha256": "aa6a3358497cc2718748bb9fc0dd4e6370d6f2a233993240d39292abe14cfc6d"
+      "bytes": 19626,
+      "sha256": "f4c57300f38100281d563abe8ba6584fc2be882b878fd17331824d0b94be350a"
     },
     "kitchen-motion.js": {
       "bytes": 6860,
       "sha256": "828f86f6043d61fb8e1caa5b962a103a097319d3bedc4f6661343ae3c415755d"
     },
     "kitchen-page.js": {
-      "bytes": 9290,
-      "sha256": "719ae8f08632fef91896afb684acad9569ec0f93913f94aada6c8ef05609cf19"
+      "bytes": 9280,
+      "sha256": "180686d8843bba3508d7913f6796267c77c551611f5944ef3d4c0687c7a8d300"
     },
     "kitchen.css": {
       "bytes": 9350,

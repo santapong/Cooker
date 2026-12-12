@@ -46,6 +46,13 @@ func stableID(prefix string, parts ...string) string {
 	h := sha256.Sum256([]byte(strings.Join(parts, "\x00")))
 	return prefix + hex.EncodeToString(h[:])
 }
+
+// VercelFlowID links a Cloud project to its catalog graph across connection
+// renames and duplicate connections to the same provider account.
+func VercelFlowID(identity vercel.Identity, projectID string) string {
+	return stableID("vflow_", identity.Scope, identity.ID, projectID)
+}
+
 func observed(t time.Time) *time.Time {
 	if t.IsZero() {
 		return nil
@@ -558,7 +565,7 @@ func (s *Service) imported(ctx context.Context, out *snapshot) {
 			cp := *detail
 			p.Details = &cp
 		}
-		ca := App{ID: id, Name: p.Name, Provider: "vercel", Management: "vercel", Href: "/apps/synced/" + id, PipelineID: strings.Replace(id, "vapp_", "vflow_", 1), Framework: p.Framework, Health: "unknown", Freshness: connectionFreshness(c, s.now()), Capabilities: Capabilities{Inspect: true}, SourceLabel: "Source not reported"}
+		ca := App{ID: id, Name: p.Name, Provider: "vercel", Management: "vercel", Href: "/apps/synced/" + id, PipelineID: VercelFlowID(c.Identity, p.ID), Framework: p.Framework, Health: "unknown", Freshness: connectionFreshness(c, s.now()), Capabilities: Capabilities{Inspect: true}, SourceLabel: "Source not reported"}
 		productionID := ""
 		if p.Details != nil {
 			metadata := Freshness{State: "up_to_date", ObservedAt: observed(p.Details.ObservedAt), Error: p.Details.Error}

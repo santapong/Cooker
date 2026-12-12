@@ -29,7 +29,7 @@ def sha256(data):
 
 def published_page_links(data):
     # The website serves these destinations. The embedded artifact contains just the landing.
-    pattern = rb"""(["'])(docs\.html|workspace\.html)(#[^"'\s]*)?\1"""
+    pattern = rb"""(["'])/(docs|workspace)([?#][^"'\s]*)?\1"""
     origin = SITE_ORIGIN.encode()
     return re.sub(pattern, lambda m: m[1] + origin + m[2] + (m[3] or b"") + m[1], data)
 

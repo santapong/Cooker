@@ -42,7 +42,7 @@ export interface VercelDeployment {
 
 export interface VercelSnapshot {
   connections: VercelConnection[];
-  projects: (VercelProject & { connectionId: string })[];
+  projects: (VercelProject & { connectionId: string; catalogPipelineId?: string })[];
   deployments: VercelDeployment[];
   syncIntervalSeconds: number;
   historyLimit: number;

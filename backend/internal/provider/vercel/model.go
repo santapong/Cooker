@@ -95,7 +95,8 @@ type Record struct {
 }
 type ImportedProject struct {
 	Project
-	ConnectionID string `json:"connectionId"`
+	ConnectionID      string `json:"connectionId"`
+	CatalogPipelineID string `json:"catalogPipelineId,omitempty"`
 }
 type ImportedDeployment struct {
 	Deployment

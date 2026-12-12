@@ -23,7 +23,7 @@ window.matchMedia('(min-width: 801px)').addEventListener('change', event => { if
 const examples = {
   release: {
     name: 'A reviewed release, with parallel checks.', summary: 'Push waits for both checks; deployment waits for review.',
-    selected: 'push', guide: 'https://cooker.draveniq.dev/docs.html#concepts',
+    selected: 'push', guide: 'https://cooker.draveniq.dev/docs#concepts',
     nodes: [
       { id:'source', name:'Source', type:'SOURCE', x:24, y:144, symbol:'⌘', kitchen:'THE RECIPE', text:'Start with the repository revision for this example. A reviewed Compose App separately pins its saved source to an exact commit.', waits:[] },
       { id:'build', name:'Build image', type:'BUILD', x:210, y:144, symbol:'◇', kitchen:'PREPARATION', text:'Build the container image. Both check branches depend on a successful build.', waits:['source'] },
@@ -37,7 +37,7 @@ const examples = {
   },
   n8n: {
     name:'An n8n stack, with explicit startup requirements.', summary:'Worker has three prerequisites: PostgreSQL, Redis and main.',
-    selected:'worker', guide:'https://cooker.draveniq.dev/workspace.html#example/n8n',
+    selected:'worker', guide:'https://cooker.draveniq.dev/workspace#example/n8n',
     nodes:[
       { id:'postgres', name:'PostgreSQL', type:'SERVICE', x:120, y:44, symbol:'▱', kitchen:'A REQUIRED INGREDIENT', text:'The database is a prerequisite for both main and worker. Readiness comes from the example Compose health condition, not from this picture.', waits:[] },
       { id:'redis', name:'Redis', type:'SERVICE', x:120, y:244, symbol:'▱', kitchen:'ANOTHER REQUIRED INGREDIENT', text:'The queue service is a prerequisite for both main and worker. The example uses existing images rather than Build and Push stages.', waits:[] },

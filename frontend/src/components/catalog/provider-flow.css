@@ -1,0 +1,171 @@
+.synced-pipeline {
+  align-content: start;
+  grid-template-columns: minmax(0, 1fr);
+  overflow-wrap: anywhere;
+}
+
+.synced-pipeline .workspace-page-head h1 {
+  font-size: clamp(26px, 3vw, 40px);
+  letter-spacing: -.04em;
+}
+
+.provider-picker, .provider-flow-bar, .catalog-flow-tabs, .provider-source {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px 18px;
+}
+
+.provider-picker { align-items: end; }
+.provider-picker > .field { flex: 1 1 380px; min-width: 0; max-width: 630px; }
+.provider-picker select { width: 100%; min-width: 0; font: 12px var(--font-mono); }
+.provider-picker > a { line-height: 1.5; padding-block: 11px; font-size: 13px; }
+.provider-flow { container-type: inline-size; }
+.provider-flow .workspace-section-head { margin-bottom: 0; }
+.provider-flow .workspace-section-head h2::first-letter { text-transform: uppercase; }
+.provider-flow-bar { justify-content: space-between; }
+.provider-flow-bar .workspace-note { margin: 0; }
+.catalog-flow-tabs { gap: 6px; }
+.catalog-flow-tabs .hud-btn[aria-pressed=true] { color: var(--ember); border-color: var(--ember-line); background: var(--ember-soft); }
+
+.project-dag {
+  --fork: 32px;
+  --wire: var(--ink-3);
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 2.3fr);
+  column-gap: calc(2 * var(--fork));
+  list-style: none;
+  margin: 0;
+  padding: 24px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-2);
+  background: radial-gradient(circle, var(--line) 1px, transparent 1px) 0 0 / 16px 16px, var(--hull-0);
+}
+
+.project-dag-root {
+  display: grid;
+  align-items: center;
+  min-width: 0;
+}
+
+.project-dag-branch {
+  display: grid;
+  position: relative;
+  grid-column: 2;
+  grid-template-columns: minmax(0, 1.55fr) minmax(0, 1fr);
+  align-items: center;
+  gap: 40px;
+  padding-block: 12px;
+  min-width: 0;
+}
+
+.project-dag-card {
+  position: relative;
+  display: grid;
+  align-content: center;
+  gap: 10px;
+  min-width: 0;
+  padding: 18px;
+  font: inherit;
+  text-align: left;
+  overflow-wrap: anywhere;
+  color: var(--ink-1);
+  background: var(--hull-1);
+  border: 1px solid var(--line-strong);
+  border-radius: var(--radius-2);
+}
+.project-dag-card strong { line-height: 1.35; font-size: 16px; }
+.project-dag-caption, .project-dag-note, .project-dag-observation {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  color: var(--ink-2);
+  font-size: 12px;
+}
+.project-dag-caption { font-weight: 550; }
+.project-dag-caption svg { color: var(--ember); }
+.project-dag-card code { font: 12px/1.55 var(--font-mono); }
+.project-dag-release { cursor: pointer; }
+.project-dag-release:hover { background: var(--hull-2); }
+.project-dag-release[aria-pressed=true] { border-color: var(--ember); box-shadow: 0 0 0 3px var(--ember-soft); }
+.project-dag-release:focus-visible { outline: var(--focus); outline-offset: 4px; }
+.project-dag-target { position: relative; min-width: 0; }
+.project-dag-target strong::first-letter { text-transform: uppercase; }
+.project-dag-arrow { color: var(--wire); }
+.project-dag-branch.is-selected .project-dag-arrow { color: var(--ember); }
+
+/* The fork joins the project to each observed deployment, never one release to another. */
+.project-dag-root .project-dag-card::after, .project-dag-branch::before,
+.project-dag-release::before, .project-dag-arrow::before, .project-dag-arrow::after {
+  content: '';
+  position: absolute;
+  pointer-events: none;
+}
+.project-dag-root .project-dag-card::after {
+  top: 50%;
+  left: 100%;
+  width: calc(var(--fork) + 1px);
+  border-top: 1px solid var(--wire);
+}
+.project-dag-branch::before {
+  inset: 0 auto 0 calc(-1 * var(--fork));
+  border-left: 1px solid var(--wire);
+}
+.project-dag-branch:nth-child(2)::before { top: 50%; }
+.project-dag-branch:last-child::before { bottom: 50%; }
+.project-dag-release::before {
+  width: var(--fork);
+  right: 100%;
+  top: 50%;
+  border-top: 1px solid var(--wire);
+}
+.project-dag-arrow::before { width: 40px; right: 100%; top: 50%; border-top: 1px solid; }
+.project-dag-arrow::after {
+  width: 7px;
+  height: 7px;
+  top: 50%;
+  right: calc(100% + 4px);
+  border-right: 1px solid;
+  border-top: 1px solid;
+  transform: translateY(-50%) rotate(45deg);
+}
+
+.provider-selection, .provider-step-list { display: grid; gap: 12px; }
+.provider-selection .workspace-note { margin: 0; }
+.provider-source { font-size: 13px; }
+.provider-source > span, .provider-source code { color: var(--ink-2); }
+.provider-step-list { margin: 0; padding-left: 20px; }
+.provider-step-list strong { display: block; }
+.provider-step-list span, .provider-step-list code { display: block; margin-top: 6px; }
+.provider-relationships { border-top: 1px solid var(--line); padding-top: 14px; }
+.provider-relationships summary { cursor: pointer; font-size: 14px; font-weight: 550; }
+.provider-relationships button { max-width: 100%; white-space: normal; }
+
+@container (max-width: 760px) {
+  .project-dag { grid-template-columns: minmax(0, 1fr); padding: 14px; --fork: 14px; }
+  .project-dag-root { grid-row-end: auto !important; }
+  .project-dag-root .project-dag-card::after { display: none; }
+  .project-dag-branch { margin-left: 26px; grid-column: 1; gap: 24px; }
+  .project-dag-branch:nth-child(2)::before { top: 0; }
+  .project-dag-card { padding: 12px; }
+  .project-dag-arrow::before { width: 24px; }
+}
+@container (max-width: 460px) {
+  .project-dag-branch { grid-template-columns: minmax(0, 1fr); gap: 0; align-items: stretch; }
+  .project-dag-branch:last-child::before { height: 50px; bottom: auto; }
+  .project-dag-release::before { top: 37px; }
+  .project-dag-target .project-dag-card {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    justify-content: flex-start;
+    padding: 8px 2px 0 20px;
+    background: transparent;
+    border: 0;
+  }
+  .project-dag-target .project-dag-caption { display: none; }
+  .project-dag-target strong { font-size: 13px; }
+  .project-dag-arrow::before { left: 5px; top: 0; width: 10px; height: 17px; border-left: 1px solid; border-bottom: 1px solid; border-top: 0; }
+  .project-dag-arrow::after { width: 5px; height: 5px; left: 9px; top: 16px; }
+}

@@ -139,6 +139,50 @@ test('flow source belongs to selected deployment, with production outside histor
   expect(writes).toEqual([]);
 });
 
+test('Cloud opens the exact scoped deployment and the DAG switches targets without writes', async ({ page }) => {
+  const writes = await catalog(page);
+  const connections = ['east', 'west'].map(id => ({
+    id, name: id, identity: { id, name: id, scope: 'team' }, enabled: true, hasToken: true,
+    version: 1, projectIds: ['same-project'], lastSuccessAt: new Date().toISOString(),
+  }));
+  const projects = connections.map(c => ({
+    connectionId: c.id, id: 'same-project', name: 'Storefront',
+    catalogPipelineId: c.id === 'west' ? flow.id : 'vflow_east',
+  }));
+  await page.route('**/api/v1/cloud/inventory', route => route.fulfill({ json: { enabled: false, results: [] } }));
+  await page.route('**/api/v1/integrations/vercel', route => route.fulfill({ json: {
+    connections, projects,
+    deployments: connections.map(c => ({
+      connectionId: c.id, id: preview.id, projectId: 'same-project', name: 'Storefront',
+      target: 'preview', state: 'BUILDING', url: '', createdAt: preview.createdAt,
+    })),
+  } }));
+  await page.goto('/cloud');
+  const links = page.getByRole('link', { name: /View project DAG for Storefront/ });
+  await expect(links).toHaveCount(2);
+  await expect(links.first()).toHaveAttribute('href', '/pipelines/synced/vflow_east?deployment=preview-new');
+  await page.getByRole('combobox', { name: 'Vercel account or team', exact: true }).selectOption('west');
+  await links.click();
+  await expect(page).toHaveURL('/pipelines/synced/vflow_fixture?deployment=preview-new');
+  const graph = page.getByRole('region', { name: /vercel deployment flow/i });
+  await expect(graph.getByRole('button', { name: /Deployment preview-new/ })).toHaveAttribute('aria-pressed', 'true');
+  await expect(graph.getByText('Source not reported', { exact: true })).toBeVisible();
+  const productionAlias = graph.getByRole('link', { name: 'cooker.example.com ↗', exact: true });
+  await expect(productionAlias).toHaveCount(0);
+  const prod = graph.getByRole('button', { name: /Deployment prod-old-outside-history/ });
+  await prod.focus();
+  await page.keyboard.press('Enter');
+  await expect(prod).toHaveAttribute('aria-pressed', 'true');
+  await expect(page.getByLabel('Deployment to inspect')).toHaveValue(production.id);
+  await expect(graph.getByText('Uploaded Cooker landing bundle', { exact: true })).toBeVisible();
+  await expect(productionAlias).toHaveAttribute('href', 'https://cooker.example.com/');
+  await page.goBack();
+  await expect(page.getByLabel('Deployment to inspect')).toHaveValue(preview.id);
+  await expect(graph.getByText('Source not reported', { exact: true })).toBeVisible();
+  await expect(productionAlias).toHaveCount(0);
+  expect(writes).toEqual([]);
+});
+
 test('imported pipeline list navigates only to read-only flow', async ({ page }) => {
   const writes = await catalog(page);
   await page.goto('/pipelines');
@@ -181,6 +225,24 @@ test('deployment deep links select exact history and missing ids never substitut
   await expect(graph).toHaveCount(0);
   await page.getByLabel('Deployment to inspect').selectOption(production.id);
   await expect(graph.getByText('Uploaded Cooker landing bundle', { exact: true })).toBeVisible();
+});
+
+test('an older selected release has its own DAG branch and keeps its own source', async ({ page }) => {
+  const writes = await catalog(page);
+  const prior = { ...preview, id: 'previous-preview', gitBranch: 'release/previous', createdAt: '2026-09-25T09:00:00Z' };
+  await page.route('**/api/v1/catalog/pipelines/vflow_fixture', route => route.fulfill({ json: {
+    pipeline: flow, app: imported, services: [], deployments: [preview, prior], sources: [],
+  } }));
+  await page.goto('/pipelines/synced/vflow_fixture?deployment=previous-preview');
+  const graph = page.getByRole('region', { name: /vercel deployment flow/i });
+  await expect(graph.getByRole('button', { name: /Deployment previous-preview/ })).toHaveAttribute('aria-pressed', 'true');
+  await expect(graph.getByText('release/previous', { exact: true })).toBeVisible();
+  await expect(graph.getByRole('button', { name: /Deployment prod-old-outside-history/ })).toBeVisible();
+  await graph.getByRole('button', { name: /Deployment preview-new/ }).click();
+  await expect(graph.getByText('Source not reported', { exact: true })).toBeVisible();
+  await expect(graph.getByText('release/previous', { exact: true })).toHaveCount(0);
+  await expect(graph.getByRole('button', { name: /Deployment previous-preview/ })).toHaveCount(0);
+  expect(writes).toEqual([]);
 });
 
 test('a slow old filter response cannot overwrite the current catalog query', async ({ page }) => {
