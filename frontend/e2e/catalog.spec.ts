@@ -163,20 +163,23 @@ test('Cloud opens the exact scoped deployment and the DAG switches targets witho
   await expect(links.first()).toHaveAttribute('href', '/pipelines/synced/vflow_east?deployment=preview-new');
   await page.getByRole('combobox', { name: 'Vercel account or team', exact: true }).selectOption('west');
   await links.click();
-  await expect(page).toHaveURL(/\/pipelines\/synced\/vflow_fixture\?deployment=preview-new$/);
+  await expect(page).toHaveURL('/pipelines/synced/vflow_fixture?deployment=preview-new');
   const graph = page.getByRole('region', { name: /vercel deployment flow/i });
   await expect(graph.getByRole('button', { name: /Deployment preview-new/ })).toHaveAttribute('aria-pressed', 'true');
   await expect(graph.getByText('Source not reported', { exact: true })).toBeVisible();
-  await expect(graph.getByRole('link', { name: /cooker\.example\.com/ })).toHaveCount(0);
+  const productionAlias = graph.getByRole('link', { name: 'cooker.example.com ↗', exact: true });
+  await expect(productionAlias).toHaveCount(0);
   const prod = graph.getByRole('button', { name: /Deployment prod-old-outside-history/ });
   await prod.focus();
   await page.keyboard.press('Enter');
   await expect(prod).toHaveAttribute('aria-pressed', 'true');
   await expect(page.getByLabel('Deployment to inspect')).toHaveValue(production.id);
   await expect(graph.getByText('Uploaded Cooker landing bundle', { exact: true })).toBeVisible();
+  await expect(productionAlias).toHaveAttribute('href', 'https://cooker.example.com/');
   await page.goBack();
   await expect(page.getByLabel('Deployment to inspect')).toHaveValue(preview.id);
   await expect(graph.getByText('Source not reported', { exact: true })).toBeVisible();
+  await expect(productionAlias).toHaveCount(0);
   expect(writes).toEqual([]);
 });
 
