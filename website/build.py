@@ -57,7 +57,16 @@ VENDOR_FILES = tuple('vendor/ogl/' + name for name in sorted(VENDOR_HASHES)) + (
 )
 
 
+def check_public_mark():
+    # A Vercel build may receive only website/. In a full checkout, verify
+    # its deployable copy against the source used by the authenticated app.
+    master = ROOT.parent / 'frontend/src/assets/cooker-b3.svg'
+    if master.exists() and (ROOT / 'assets/cooker-b3.svg').read_bytes() != master.read_bytes():
+        raise SystemExit('Cooker B3 asset differs from its master. Run python3 scripts/sync-cooker-landing.py --write')
+
+
 def main():
+    check_public_mark()
     # An explicit allowlist keeps design notes, scripts, and repository files private.
     for name, expected in VENDOR_HASHES.items():
         path = (VENDOR_ROOT / name).resolve()
