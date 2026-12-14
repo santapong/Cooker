@@ -2,6 +2,8 @@ import type { VercelConnection } from '../../types/vercel';
 import { timeAgo } from '../../utils/time';
 
 export default function VercelCoverage({ connection }: { connection: VercelConnection }) {
+  if (connection.workstationCli && !connection.enabled) return <p className="vercel-hint">The local profile was removed. Disconnect to clear its retained history before configuring another project selection.</p>;
+  if (connection.workstationCli) return <p className="vercel-hint">Read-only access through the workstation’s Vercel CLI. Only the configured projects are fetched when you choose Sync now.</p>;
   const coverage = connection.coverage;
   const valid = coverage && Number.isInteger(coverage.accessibleProjects) && Number.isInteger(coverage.selectedProjects)
     && coverage.selectedProjects >= 0 && coverage.accessibleProjects >= coverage.selectedProjects

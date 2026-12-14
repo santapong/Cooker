@@ -15,6 +15,9 @@ const aliasesFailure = "Production aliases could not be refreshed; any previous 
 // Installation inventory runs serially after detail workers and shares their
 // cooldown, keeping total optional request concurrency at or below four.
 func (s *Service) enrich(ctx context.Context, r *Record, out *Snapshot) time.Duration {
+	if r.WorkstationCLI {
+		return 0
+	}
 	cooldown := s.enrichDetails(ctx, r, out)
 	if delay := s.enrichIntegrations(ctx, r, out, cooldown); delay > cooldown {
 		cooldown = delay

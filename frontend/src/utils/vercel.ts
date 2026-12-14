@@ -12,12 +12,13 @@ export function vercelDeploymentURL(value: string): string | undefined {
 
 export function vercelSyncStatus(connection: VercelConnection, intervalSeconds = 120, now = Date.now()): { label: string; variant: BadgeVariant } {
   if (!connection.enabled) return { label: 'Paused', variant: 'muted' };
-  if (!connection.hasToken) return { label: 'Token needed', variant: 'fail' };
+  if (!connection.hasToken && !connection.workstationCli) return { label: 'Token needed', variant: 'fail' };
   if (!connection.projectIds.length) return { label: 'Choose projects', variant: 'ember' };
   if (connection.syncing) return { label: 'Syncing', variant: 'running' };
   if (connection.syncError) return { label: 'Sync failed', variant: 'fail' };
   const last = Date.parse(connection.lastSuccessAt ?? '');
   if (!Number.isFinite(last)) return { label: 'Not synced yet', variant: 'muted' };
+  if (connection.workstationCli) return { label: 'Manual snapshot', variant: 'muted' };
   if (now - last > Math.max(60, intervalSeconds) * 2_000) return { label: 'Out of date', variant: 'ember' };
   return { label: 'Up to date', variant: 'ok' };
 }

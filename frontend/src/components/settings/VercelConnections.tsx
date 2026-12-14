@@ -168,12 +168,12 @@ export default function VercelConnections() {
         <p className="vercel-meta">{connection.identity.name} · {connection.identity.scope === 'team' ? 'Team' : 'Personal account'} · {connection.projectIds.length} selected projects</p>
         <p className="vercel-meta">Last successful sync: {connection.lastSuccessAt ? timeAgo(connection.lastSuccessAt) : 'Never'}{connection.retryAt ? ` · Retry ${timeAgo(connection.retryAt)}` : ''}</p>
         <VercelCoverage connection={connection} />
-        <IntegrationAccess inventory={connection.integrations} compact scope="connection" />
+        {!connection.workstationCli && <IntegrationAccess inventory={connection.integrations} compact scope="connection" />}
         {connection.syncError && <FormError>{connection.syncError} Previous results may be out of date.</FormError>}
         {editing?.id === connection.id ? <ConnectionEditor key={`${editing.id}:${editing.version}`} connection={editing} onSaved={(value) => { replace(value); setEditing(null); setNotice('Vercel settings saved. Selected projects will sync automatically.'); }} onClose={() => setEditing(null)} /> : <Actions>
-          <button type="button" className="hud-btn" disabled={!!busy || !!editing || open} onClick={() => { setEditing(connection); setNotice(''); }}>Manage projects &amp; connection</button>
-          <button type="button" className="hud-btn" disabled={!!busy || !!editing || !connection.enabled || !connection.hasToken || !connection.projectIds.length || connection.syncing || Date.parse(connection.retryAt ?? '') > Date.now()} onClick={() => void sync(connection)}>{busy === connection.id || connection.syncing ? 'Syncing…' : 'Sync now'}</button>
-          <ConfirmButton disabled={!!busy || !!editing || open} confirmLabel="Disconnect from Cooker?" onConfirm={() => disconnect(connection)}>Disconnect</ConfirmButton>
+          {!connection.workstationCli && <button type="button" className="hud-btn" disabled={!!busy || !!editing || open} onClick={() => { setEditing(connection); setNotice(''); }}>Manage projects &amp; connection</button>}
+          <button type="button" className="hud-btn" disabled={!!busy || !!editing || !connection.enabled || (!connection.hasToken && !connection.workstationCli) || !connection.projectIds.length || connection.syncing || Date.parse(connection.retryAt ?? '') > Date.now()} onClick={() => void sync(connection)}>{busy === connection.id || connection.syncing ? 'Syncing…' : 'Sync now'}</button>
+          {(!connection.workstationCli || !connection.enabled) && <ConfirmButton disabled={!!busy || !!editing || open} confirmLabel="Disconnect from Cooker?" onConfirm={() => disconnect(connection)}>Disconnect</ConfirmButton>}
         </Actions>}
       </article>;
     })}

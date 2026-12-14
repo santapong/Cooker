@@ -90,6 +90,9 @@ func main() {
 	defer stop()
 
 	addr := fmt.Sprintf(":%d", cfg.Port)
+	if cfg.LoopbackOnly {
+		addr = "127.0.0.1" + addr
+	}
 	slog.Info("cooker starting", "addr", addr, "env", cfg.Env)
 	runErr := srv.RunContext(ctx, addr)
 	if closeErr := srv.Close(); closeErr != nil {

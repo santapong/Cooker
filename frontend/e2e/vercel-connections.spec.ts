@@ -243,6 +243,46 @@ test('viewers can read deployment history without connection or sync controls', 
   expect(fixture.writes).toEqual([]);
 });
 
+for (const viewer of [false, true]) {
+  test(`workstation project DAGs use the exact deployment · ${viewer ? 'viewer' : 'admin'}`, async ({ page }) => {
+    await setup(page, { viewer });
+    const connection = { ...base, id: 'workstation-cli', workstationCli: true, hasToken: false,
+      projectIds: ['prj-shop', 'prj-api'] };
+    const projects = [
+      { id: 'prj-shop', name: 'Shop', catalogPipelineId: 'vflow_shop' },
+      { id: 'prj-api', name: 'API', catalogPipelineId: 'vflow_api' },
+    ].map((project) => ({ ...project, connectionId: connection.id }));
+    const deployments = history.map((d) => ({ ...d, connectionId: connection.id }));
+    let refreshes = 0;
+    await page.route('**/api/v1/integrations/vercel', route => route.fulfill({ json: {
+      connections: [connection], projects, deployments, syncIntervalSeconds: 120, historyLimit: 100,
+    } }));
+    await page.route('**/api/v1/admin/integrations/vercel/connections/workstation-cli/sync', route => {
+      expect(route.request().method()).toBe('POST');
+      refreshes++;
+      return route.fulfill({ json: { connection } });
+    });
+    await page.setViewportSize({ width: 390, height: 844 });
+    await page.goto('/cloud');
+    const shortcuts = page.getByRole('region', { name: 'Workstation Vercel projects' });
+    await expect(shortcuts.getByRole('link', { name: 'Open Shop project DAG' })).toHaveAttribute('href', '/pipelines/synced/vflow_shop?deployment=dpl-ready');
+    await expect(shortcuts.getByRole('link', { name: 'Open API project DAG' })).toHaveAttribute('href', '/pipelines/synced/vflow_api?deployment=dpl-failed');
+    await expect(page.getByText('Token needed', { exact: true })).toHaveCount(0);
+    await expect(page.getByRole('heading', { name: 'Publish Cooker landing' })).toHaveCount(0);
+    const sync = page.getByRole('button', { name: 'Sync now', exact: true });
+    await expect(sync).toHaveCount(viewer ? 0 : 1);
+    if (!viewer) {
+      await sync.click();
+      await expect.poll(() => refreshes).toBe(1);
+    }
+    await page.getByRole('combobox', { name: 'Vercel project', exact: true }).selectOption('workstation-cli:prj-api');
+    await expect(shortcuts.getByRole('link')).toHaveCount(1);
+    await expect(shortcuts.getByRole('link', { name: 'Open API project DAG' })).toBeVisible();
+    expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
+    expect(refreshes).toBe(viewer ? 0 : 1);
+  });
+}
+
 test('Vercel panels retain readable desktop/mobile layouts and accessible controls', async ({ page }, testInfo) => {
   await setup(page);
   await page.goto('/cloud');

@@ -14,6 +14,9 @@ import (
 // connections. The caller closes a dedicated pool only when one was opened.
 func bootVercel(ctx context.Context, cfg *config.Config, codec *crypto.Codec, jobDeps *jobQueueDeps) (*vercel.Service, *sql.DB, error) {
 	if cfg.DatabaseURL == "" || !codec.Active() {
+		if cfg.VercelCLITeam != "" {
+			return nil, nil, vercel.ErrUnavailable
+		}
 		return nil, nil, nil
 	}
 	var db *sql.DB
@@ -34,5 +37,14 @@ func bootVercel(ctx context.Context, cfg *config.Config, codec *crypto.Codec, jo
 		}
 		owned = db
 	}
-	return &vercel.Service{Store: &vercel.Postgres{DB: db}, Codec: codec, API: vercel.NewClient()}, owned, nil
+	svc := &vercel.Service{Store: &vercel.Postgres{DB: db}, Codec: codec, API: vercel.NewClient()}
+	if cfg.VercelCLITeam != "" {
+		if err := svc.ConfigureWorkstation(ctx, cfg.VercelCLITeam, cfg.VercelCLIProjects); err != nil {
+			if owned != nil {
+				_ = owned.Close()
+			}
+			return nil, nil, err
+		}
+	}
+	return svc, owned, nil
 }

@@ -5,7 +5,48 @@ Connect an existing account or team and follow its deployments in Cooker.
 This is the inventory slice of the Vercel roadmap; the entire roadmap remains open.
 For the separate bounded publishing action, see [Publish the Cooker landing](vercel-static-landing.md).
 
-## Use it
+## Private workstation with an existing CLI login
+
+Install the signed-in React application together with the Go API. Build the
+frontend with `VITE_LOCAL_AUTH_ENABLED=true` and serve that build from
+`COOKER_STATIC_DIR`. The public website and its sample diagrams are separate.
+
+The workstation can use its installed Vercel CLI for manual, read-only
+inventory. Start with a private PostgreSQL database, an encryption key,
+an exact local allowed origin and a configured operator account. Complete
+the initial account setup before enabling the CLI. Run the server as the
+same operating-system user who is already signed in to Vercel.
+
+Set these options on the server, with the intended team and project IDs.
+
+```text
+COOKER_ENV=production
+COOKER_LOOPBACK_ONLY=true
+COOKER_LOCAL_AUTH_ENABLED=true
+COOKER_LOCAL_AUTH_ALLOW_SIGNUP=false
+COOKER_VERCEL_CLI_TEAM_ID=team_REPLACE
+COOKER_VERCEL_CLI_PROJECT_IDS=prj_FIRST,prj_SECOND
+```
+
+In **Cloud → Vercel deployments**, choose **Sync now** as an administrator.
+Inspect the successful refresh time and the selected projects. **Open project
+DAG** shows the latest observed production deployment when available, or the
+most recent preview. Select a history row for an exact deployment. A viewer can
+read the results. The graphs describe provider observations and cannot run a
+deployment.
+
+The CLI reads the configured projects individually and up to 100 recent
+deployments per project. It checks team and project identity before saving the
+whole snapshot. No provider token is copied into Cooker. There is no scheduled
+CLI polling, publication, alias lookup or team-wide discovery. On failure the
+last successful snapshot remains visible with its original timestamp.
+
+To retire the profile, remove both CLI settings and restart the server. The
+old inventory is then hidden. An administrator can disconnect the inactive
+record in Settings, which deletes its retained history from Cooker. Do this
+before configuring a different scope.
+
+## Token connection with background refresh
 
 1. Open **Settings → Vercel connections** as a Cooker administrator.
 2. Add a connection name and a Vercel access token. Leave Team ID blank for a
