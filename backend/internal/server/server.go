@@ -973,6 +973,9 @@ func (s *Server) RunContext(ctx context.Context, addr string) error {
 		// private interface (COOKER_METRICS_HOST) — it is not behind the app's
 		// auth middleware. The chart side is handled separately.
 		metricsHost := s.config.Observability.MetricsHost
+		if s.config.LoopbackOnly {
+			metricsHost = "127.0.0.1"
+		}
 		metricsSrv = &http.Server{
 			Addr:    fmt.Sprintf("%s:%d", metricsHost, s.config.Observability.MetricsPort),
 			Handler: mux,

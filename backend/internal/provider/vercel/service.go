@@ -13,9 +13,10 @@ import (
 )
 
 type Service struct {
-	Store Store
-	Codec *crypto.Codec
-	API   API
+	Store       Store
+	Codec       *crypto.Codec
+	API         API
+	workstation *workstationInventory
 }
 type CreateRequest struct {
 	Name   string `json:"name"`
@@ -84,6 +85,9 @@ func (s *Service) Create(ctx context.Context, req CreateRequest) (*Connection, e
 	return publicConnection(r, now), nil
 }
 func (s *Service) token(r *Record) (string, error) {
+	if r.WorkstationCLI || r.ID == workstationID {
+		return "", ErrDisabled
+	}
 	if !s.available() {
 		return "", ErrUnavailable
 	}
@@ -143,6 +147,9 @@ func (s *Service) Update(ctx context.Context, id string, req UpdateRequest) (*Co
 	}
 	if req.Version != r.Version {
 		return nil, ErrConflict
+	}
+	if r.WorkstationCLI || id == workstationID {
+		return nil, ErrDisabled
 	}
 	if req.Name != nil {
 		r.Name = strings.TrimSpace(*req.Name)
@@ -223,6 +230,9 @@ func (s *Service) Delete(ctx context.Context, id string, version int) error {
 	if !s.available() {
 		return ErrUnavailable
 	}
+	if id == workstationID && s.workstation != nil {
+		return ErrDisabled
+	}
 	if version < 1 {
 		return ErrInvalid
 	}
@@ -230,6 +240,10 @@ func (s *Service) Delete(ctx context.Context, id string, version int) error {
 }
 func publicConnection(r *Record, now time.Time) *Connection {
 	c := r.Connection
+	if c.WorkstationCLI {
+		c.HasToken = false
+		c.NextSyncAt = nil
+	}
 	c.Credential = nil
 	c.Lease = ""
 	c.Syncing = r.LeaseUntil != nil && r.LeaseUntil.After(now)
@@ -257,6 +271,29 @@ func filterSnapshot(snapshot Snapshot, selected map[string]bool) Snapshot {
 	}
 	return out
 }
+
+// AdminConnections includes a redacted disconnect handle for a workstation
+// profile removed by the operator. It must never be used for catalog reads.
+func (s *Service) AdminConnections(ctx context.Context) ([]*Connection, error) {
+	if !s.available() {
+		return nil, ErrUnavailable
+	}
+	records, err := s.Store.List(ctx)
+	if err != nil {
+		return nil, err
+	}
+	result := make([]*Connection, 0, len(records))
+	now := time.Now().UTC()
+	for _, r := range records {
+		if (r.WorkstationCLI || r.ID == workstationID) && !s.workstation.matches(r) {
+			result = append(result, &Connection{ID: r.ID, Version: r.Version, Name: "Inactive workstation connection", WorkstationCLI: true, ProjectIDs: []string{}})
+			continue
+		}
+		result = append(result, publicConnection(r, now))
+	}
+	return result, nil
+}
+
 func (s *Service) View(ctx context.Context) (*View, error) {
 	if !s.available() {
 		return nil, ErrUnavailable
@@ -268,6 +305,11 @@ func (s *Service) View(ctx context.Context) (*View, error) {
 	out := &View{Connections: []*Connection{}, Projects: []ImportedProject{}, Deployments: []ImportedDeployment{}, SyncIntervalSeconds: int(SyncInterval / time.Second), HistoryLimit: HistoryLimit}
 	now := time.Now().UTC()
 	for _, r := range records {
+		// A database may be restored on a server that has no workstation
+		// profile. Never leak that workstation's retained inventory there.
+		if (r.WorkstationCLI || r.ID == workstationID) && !s.workstation.matches(r) {
+			continue
+		}
 		out.Connections = append(out.Connections, publicConnection(r, now))
 		selected := map[string]bool{}
 		for _, p := range r.ProjectIDs {
@@ -292,7 +334,7 @@ func (s *Service) Sync(ctx context.Context, id string, manual bool) (*Connection
 	if err != nil {
 		return nil, err
 	}
-	if !r.Enabled || len(r.ProjectIDs) == 0 {
+	if !r.Enabled || len(r.ProjectIDs) == 0 || (r.WorkstationCLI && (!manual || !s.workstation.matches(r))) {
 		return nil, ErrDisabled
 	}
 	now := time.Now().UTC()
@@ -361,6 +403,9 @@ func safeSyncError(err error) string {
 	return "Vercel refresh failed; the last successful snapshot is retained"
 }
 func (s *Service) fetch(ctx context.Context, r *Record) (*Snapshot, error) {
+	if r.WorkstationCLI {
+		return s.workstation.fetch(ctx, r)
+	}
 	token, err := s.token(r)
 	if err != nil {
 		return nil, err
@@ -415,7 +460,7 @@ func (s *Service) Run(ctx context.Context) {
 				if ctx.Err() != nil {
 					return
 				}
-				if !r.Enabled || len(r.ProjectIDs) == 0 {
+				if r.WorkstationCLI || !r.Enabled || len(r.ProjectIDs) == 0 {
 					continue
 				}
 				_, _ = s.Sync(ctx, r.ID, false)

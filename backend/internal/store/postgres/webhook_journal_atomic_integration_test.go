@@ -89,12 +89,20 @@ func TestWebhookJournalPostgresMigrationCutoverDoesNotInventLegacyHistory(t *tes
 	if err != nil || page.Total != 1 || page.Items[0].MetadataCoverage != "retained_decision" || page.Items[0].TargetSource != "decision" {
 		t.Fatal(page, err)
 	}
-	// The optional audit schema can be removed on this disposable fixture;
-	// existing inbox rows remain readable by the previous deployment.
-	if err := rollbackMigration(ctx, db, "036_trigger_audit_journal"); err != nil {
-		t.Fatal(err)
+	// Once normalized audit rows exist, reversal must preserve both the old
+	// inbox and the new receipt. The empty-journal reversal is covered above.
+	if err := rollbackMigration(ctx, db, "036_trigger_audit_journal"); err == nil {
+		t.Fatal("populated audit rollback erased normalized decisions")
 	}
 	if _, err := s.GetDelivery(ctx, "legacy-retained"); err != nil {
-		t.Fatal("audit rollback removed existing inbox", err)
+		t.Fatal("refused audit rollback removed existing inbox", err)
+	}
+	page, err = s.ListTriggerHistory(ctx, store.TriggerHistoryQuery{DeliveryID: d.ID})
+	if err != nil || page.Total != 1 || page.Items[0].MetadataCoverage != "retained_decision" {
+		t.Fatal("refused rollback lost the normalized decision", err)
+	}
+	var retained bool
+	if err := db.QueryRow(`SELECT EXISTS(SELECT 1 FROM schema_migrations WHERE version='036_trigger_audit_journal')`).Scan(&retained); err != nil || !retained {
+		t.Fatal("refused audit rollback lost the migration marker", err)
 	}
 }

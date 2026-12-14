@@ -76,12 +76,12 @@ func (h *Handler) ListVercelConnections(c *gin.Context) {
 	if !h.vercelReady(c) {
 		return
 	}
-	view, err := h.Vercel.View(c.Request.Context())
+	connections, err := h.Vercel.AdminConnections(c.Request.Context())
 	if err != nil {
 		vercelError(c, err)
 		return
 	}
-	c.JSON(http.StatusOK, gin.H{"connections": view.Connections})
+	c.JSON(http.StatusOK, gin.H{"connections": connections})
 }
 func (h *Handler) CreateVercelConnection(c *gin.Context) {
 	if !h.vercelReady(c) {

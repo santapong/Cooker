@@ -1,6 +1,7 @@
 -- Delivery events contain safe identity/status metadata only. Credentials stay
 -- in the encrypted target catalog and are never copied into the outbox.
-CREATE SEQUENCE notification_target_versions;
+-- A legacy-only rollback retains the high-water mark.
+CREATE SEQUENCE IF NOT EXISTS notification_target_versions;
 ALTER TABLE notification_targets ADD COLUMN IF NOT EXISTS version BIGINT NOT NULL DEFAULT nextval('notification_target_versions');
 CREATE OR REPLACE FUNCTION cooker_notification_target_version() RETURNS trigger AS $$
 BEGIN

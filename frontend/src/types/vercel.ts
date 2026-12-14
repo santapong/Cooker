@@ -7,6 +7,7 @@ export interface VercelConnection {
   identity: { id: string; name: string; scope: 'personal' | 'team' };
   enabled: boolean;
   hasToken: boolean;
+  workstationCli?: boolean;
   version: number;
   projectIds: string[];
   createdAt: string;

@@ -7,6 +7,11 @@
 .vercel-projects .check { overflow-wrap: anywhere; }
 .vercel-filters { display: flex; flex-wrap: wrap; gap: var(--sp-3); }
 .vercel-filters > .field { flex: 1 1 180px; }
+.vercel-workstation { display: grid; gap: var(--sp-3); margin-block: var(--sp-4); }
+.vercel-workstation :is(h3, h4, p) { margin: 0; overflow-wrap: anywhere; }
+.vercel-project-cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 245px), 1fr)); gap: var(--sp-3); }
+.vercel-project-cards .vercel-card { display: grid; align-content: start; gap: var(--sp-2); background: var(--hull-1); }
+.vercel-project-cards a { width: fit-content; display: inline-flex; gap: 8px; align-items: center; min-height: 36px; }
 .vercel-history { display: grid; gap: var(--sp-3); list-style: none; margin: 0; padding: 0; }
 .vercel-history .vercel-card { display: grid; gap: 10px; }
 .vercel-history a { overflow-wrap: anywhere; }

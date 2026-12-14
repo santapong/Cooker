@@ -24,28 +24,29 @@ const SyncTimeout = 90 * time.Second
 const leaseDuration = 2 * time.Minute
 
 type Connection struct {
-	ID            string                `json:"id"`
-	Name          string                `json:"name"`
-	TeamID        string                `json:"teamId"`
-	Identity      Identity              `json:"identity"`
-	Enabled       bool                  `json:"enabled"`
-	HasToken      bool                  `json:"hasToken"`
-	Version       int                   `json:"version"`
-	ProjectIDs    []string              `json:"projectIds"`
-	CreatedAt     time.Time             `json:"createdAt"`
-	UpdatedAt     time.Time             `json:"updatedAt"`
-	LastAttemptAt *time.Time            `json:"lastAttemptAt,omitempty"`
-	LastSuccessAt *time.Time            `json:"lastSuccessAt,omitempty"`
-	NextSyncAt    *time.Time            `json:"nextSyncAt,omitempty"`
-	RetryAt       *time.Time            `json:"retryAt,omitempty"`
-	SyncError     string                `json:"syncError,omitempty"`
-	Syncing       bool                  `json:"syncing"`
-	Coverage      *ProjectCoverage      `json:"coverage,omitempty"`
-	Integrations  *IntegrationInventory `json:"integrations,omitempty"`
-	Credential    []byte                `json:"-"`
-	Lease         string                `json:"-"`
-	LeaseUntil    *time.Time            `json:"-"`
-	Failures      int                   `json:"-"`
+	ID             string                `json:"id"`
+	Name           string                `json:"name"`
+	TeamID         string                `json:"teamId"`
+	Identity       Identity              `json:"identity"`
+	Enabled        bool                  `json:"enabled"`
+	HasToken       bool                  `json:"hasToken"`
+	WorkstationCLI bool                  `json:"workstationCli,omitempty"`
+	Version        int                   `json:"version"`
+	ProjectIDs     []string              `json:"projectIds"`
+	CreatedAt      time.Time             `json:"createdAt"`
+	UpdatedAt      time.Time             `json:"updatedAt"`
+	LastAttemptAt  *time.Time            `json:"lastAttemptAt,omitempty"`
+	LastSuccessAt  *time.Time            `json:"lastSuccessAt,omitempty"`
+	NextSyncAt     *time.Time            `json:"nextSyncAt,omitempty"`
+	RetryAt        *time.Time            `json:"retryAt,omitempty"`
+	SyncError      string                `json:"syncError,omitempty"`
+	Syncing        bool                  `json:"syncing"`
+	Coverage       *ProjectCoverage      `json:"coverage,omitempty"`
+	Integrations   *IntegrationInventory `json:"integrations,omitempty"`
+	Credential     []byte                `json:"-"`
+	Lease          string                `json:"-"`
+	LeaseUntil     *time.Time            `json:"-"`
+	Failures       int                   `json:"-"`
 }
 
 type Snapshot struct {

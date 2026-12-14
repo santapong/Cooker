@@ -217,6 +217,13 @@ func (c *Client) Deployments(ctx context.Context, token, teamID, projectID strin
 	if err := validateScope(token, teamID); err != nil {
 		return nil, err
 	}
+	return recentDeployments(teamID, projectID, false, func(query url.Values, out any) error {
+		return c.get(ctx, token, "/v7/deployments", query, out)
+	})
+}
+
+// Both transports enforce the same pagination, identity and metadata limits.
+func recentDeployments(teamID, projectID string, requireProjectID bool, read func(url.Values, any) error) ([]Deployment, error) {
 	if !validProviderID(projectID) {
 		return nil, &APIError{Code: "invalid_input", Message: "vercel project ID is invalid"}
 	}
@@ -230,7 +237,7 @@ func (c *Client) Deployments(ctx context.Context, token, teamID, projectID strin
 			Deployments *[]deploymentWire `json:"deployments"`
 			Pagination  *pagination       `json:"pagination"`
 		}
-		if err := c.get(ctx, token, "/v7/deployments", query, &response); err != nil {
+		if err := read(query, &response); err != nil {
 			return nil, err
 		}
 		if response.Deployments == nil || response.Pagination == nil {
@@ -248,7 +255,7 @@ func (c *Client) Deployments(ctx context.Context, token, teamID, projectID strin
 			if id == "" {
 				id = raw.ID
 			}
-			if raw.ProjectID == "" {
+			if raw.ProjectID == "" && !requireProjectID {
 				raw.ProjectID = projectID
 			}
 			if !validProviderID(id) || raw.ProjectID != projectID || (raw.ID != "" && raw.ID != id) {

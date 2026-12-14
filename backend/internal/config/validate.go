@@ -10,6 +10,14 @@ import (
 )
 
 func (c *Config) Validate() error {
+	if c.VercelCLITeam != "" || len(c.VercelCLIProjects) != 0 {
+		if !c.LoopbackOnly || !c.Env.IsProduction() || c.VercelCLITeam == "" || len(c.VercelCLIProjects) == 0 {
+			return errors.New("config: Vercel CLI needs a loopback-only production server, one team and an explicit project list")
+		}
+		if c.LocalAuth.Enabled && c.LocalAuth.AllowSignup {
+			return errors.New("config: disable local signup before enabling the Vercel CLI")
+		}
+	}
 	if c.SecretCipherFormat != "" && c.SecretCipherFormat != "legacy" && c.SecretCipherFormat != "tagged-v1" {
 		return errors.New("config: COOKER_SECRET_CIPHER_FORMAT must be legacy or tagged-v1")
 	}

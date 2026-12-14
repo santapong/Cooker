@@ -19,6 +19,13 @@ describe('Vercel deployment links', () => {
 });
 
 describe('Vercel status truth', () => {
+  it('describes a read-only workstation without implying polling or a stored token', () => {
+    const cli = { ...connection, hasToken: false, workstationCli: true };
+    expect(vercelSyncStatus(cli).label).toBe('Manual snapshot');
+    expect(vercelSyncStatus({ ...cli, lastSuccessAt: undefined }).label).toBe('Not synced yet');
+    expect(vercelSyncStatus({ ...cli, syncError: 'Access denied' }).label).toBe('Sync failed');
+    expect(vercelSyncStatus({ ...cli, enabled: false }).label).toBe('Paused');
+  });
   it('distinguishes sync progress, failures, paused access and missing selection from freshness', () => {
     expect(vercelSyncStatus(connection, 120, now).label).toBe('Up to date');
     expect(vercelSyncStatus({ ...connection, lastSuccessAt: undefined }, 120, now).label).toBe('Not synced yet');
