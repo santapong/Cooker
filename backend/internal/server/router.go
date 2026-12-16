@@ -125,6 +125,7 @@ func (s *Server) registerRoutes() {
 	// rest of the API).
 	admin := api.Group("/admin", adminRole, mfa)
 	{
+		admin.GET("/system/storage", storageHandler(h.Store))
 		adminTemplates := admin.Group("/templates")
 		{
 			adminTemplates.POST("", h.CreateTemplate)
@@ -166,6 +167,7 @@ func (s *Server) registerRoutes() {
 		admin.POST("/integrations/vercel/landing/review", expensive, h.ReviewVercelLanding)
 		admin.POST("/integrations/vercel/landing/operations/:id/deploy", expensive, h.DeployVercelLanding)
 		admin.POST("/integrations/vercel/landing/operations/:id/check", expensive, h.CheckVercelPublication)
+		admin.GET("/integrations/vercel/dependencies", h.GetVercelDependencies)
 		admin.POST("/integrations/vercel/connections", expensive, h.CreateVercelConnection)
 		admin.PUT("/integrations/vercel/connections/:id", expensive, h.UpdateVercelConnection)
 		admin.DELETE("/integrations/vercel/connections/:id", h.DeleteVercelConnection)

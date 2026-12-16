@@ -57,7 +57,7 @@ Do not reuse a saved import list after source or dependency changes. CI regenera
 
 The default development Compose file publishes Cooker only at `127.0.0.1:8080`. Its development authentication behavior is unsuitable for exposure to an untrusted network. Local Compose overrides can change published addresses; review the rendered configuration before starting it. Docker-published traffic can bypass UFW rules.
 
-The runtime Dockerfile uses a supported Alpine baseline, current Go/Node build toolchains and an explicit kubectl release. `KUBECTL_VERSION` remains a build argument: match it to the target cluster's supported version skew rather than assuming one client supports every cluster. Updating a Dockerfile does not rebuild an existing deployment.
+The runtime Dockerfile verifies the Kubernetes source archive against the published SHA-256 and builds kubectl with the patched Go toolchain and `golang.org/x/net`. It uses the target CPU architecture and labels the rebuilt client with `+cooker.1`. Choose a `KUBECTL_VERSION` supported by the target cluster. After a version change, check `kubectl version --client -o json` in the built image and rerun the image scan. Existing deployments keep their previous images until updated.
 
 The AWS data security group no longer initiates unrestricted outbound traffic; security-group response traffic remains stateful. Public subnet definitions no longer assign public addresses to instances automatically. These are template changes; applying Terraform still needs an environment-specific plan and the normal deployment authorization.
 

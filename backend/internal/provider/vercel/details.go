@@ -299,6 +299,7 @@ func cloneDeployment(d Deployment) Deployment {
 }
 func cloneSnapshot(s Snapshot) Snapshot {
 	out := Snapshot{Projects: append([]Project{}, s.Projects...), Deployments: append([]Deployment{}, s.Deployments...), Coverage: cloneCoverage(s.Coverage), Integrations: cloneIntegrationInventory(s.Integrations)}
+	out.Dependencies = cloneDependencies(s.Dependencies)
 	for i := range out.Projects {
 		out.Projects[i].Details = cloneProjectDetails(out.Projects[i].Details)
 	}

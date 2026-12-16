@@ -28,6 +28,13 @@ function Icon({ children, ...rest }: IconProps) {
 }
 
 /* ── rail: build ── */
+export const DatabaseIcon = (p: IconProps) => (
+  <Icon {...p}>
+    <ellipse cx="9" cy="4" rx="6" ry="2.5" />
+    <path d="M3 4v10a6 2.5 0 0 0 12 0V4M3 9a6 2.5 0 0 0 12 0" />
+  </Icon>
+);
+
 export const PipelinesIcon = (p: IconProps) => (
   <Icon {...p}>
     <circle cx="4" cy="9" r="2" />

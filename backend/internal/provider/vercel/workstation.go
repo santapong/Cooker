@@ -24,6 +24,8 @@ type workstationInventory struct {
 	team     string
 	projects []string
 	get      func(context.Context, string, any) error
+	storage  func(context.Context, string, string, any) error
+	reviews  map[string]SourceReview
 }
 
 func (s *Service) ConfigureWorkstation(ctx context.Context, team string, ids []string) error {
@@ -72,8 +74,12 @@ func (w *workstationInventory) fetch(ctx context.Context, r *Record) (*Snapshot,
 		return nil, ErrDisabled
 	}
 	out := &Snapshot{Projects: []Project{}, Deployments: []Deployment{}}
+	targets := make(map[string]string)
 	for _, id := range w.projects {
-		var project struct{ ID, AccountID, Name, Framework string }
+		var project struct {
+			ID, AccountID, Name, Framework string
+			Targets                        struct{ Production *struct{ ID string } }
+		}
 		if err := w.get(ctx, "/v9/projects/"+id+"?"+scopeQuery(w.team).Encode(), &project); err != nil {
 			return nil, err
 		}
@@ -81,6 +87,9 @@ func (w *workstationInventory) fetch(ctx context.Context, r *Record) (*Snapshot,
 			return nil, invalidResponse()
 		}
 		out.Projects = append(out.Projects, Project{ID: id, Name: displayText(project.Name, 256), Framework: displayText(project.Framework, 128)})
+		if target := project.Targets.Production; target != nil && validProviderID(target.ID) {
+			targets[id] = target.ID
+		}
 		rows, err := recentDeployments(w.team, id, true, func(q url.Values, value any) error {
 			return w.get(ctx, "/v7/deployments?"+q.Encode(), value)
 		})
@@ -88,6 +97,9 @@ func (w *workstationInventory) fetch(ctx context.Context, r *Record) (*Snapshot,
 			return nil, err
 		}
 		out.Deployments = append(out.Deployments, rows...)
+	}
+	if w.storage != nil {
+		w.inspectDependencies(ctx, out, r.Snapshot, targets)
 	}
 	// Selected projects only. A team-wide discovery or permission count would be misleading.
 	return out, nil
@@ -105,9 +117,17 @@ func (b *limitedOutput) Write(p []byte) (int, error) {
 }
 
 func cliRead(ctx context.Context, path string, dst any) error {
+	return cliJSON(ctx, dst, "api", path, "--method", "GET", "--raw", "--non-interactive")
+}
+
+func cliStorage(ctx context.Context, team, project string, dst any) error {
+	return cliJSON(ctx, dst, "storage", "status", "--project", project, "--scope", team, "--json", "--non-interactive")
+}
+
+func cliJSON(ctx context.Context, dst any, args ...string) error {
 	ctx, cancel := context.WithTimeout(ctx, 20*time.Second)
 	defer cancel()
-	cmd := exec.CommandContext(ctx, "vercel", "api", path, "--method", "GET", "--raw", "--non-interactive")
+	cmd := exec.CommandContext(ctx, "vercel", args...)
 	cmd.Dir = "/"
 	cmd.Env = []string{"PATH=" + os.Getenv("PATH"), "HOME=" + os.Getenv("HOME"), "LANG=C.UTF-8", "CI=1", "NO_COLOR=1", "VERCEL_TELEMETRY_DISABLED=1"}
 	var buf limitedOutput

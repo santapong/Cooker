@@ -72,6 +72,25 @@ func (h *Handler) GetVercelView(c *gin.Context) {
 	}
 	c.JSON(http.StatusOK, view)
 }
+
+// GetVercelDependencies is a cached read. Only the manual sync performs provider requests.
+func (h *Handler) GetVercelDependencies(c *gin.Context) {
+	c.Header("Cache-Control", "no-store")
+	if !h.vercelReady(c) {
+		return
+	}
+	inventory, err := h.Vercel.WorkstationDependencies(c.Request.Context())
+	if err != nil {
+		vercelError(c, err)
+		return
+	}
+	for i := range inventory.Projects {
+		p := &inventory.Projects[i]
+		p.FlowID = catalog.VercelFlowID(inventory.Identity, p.ProjectID)
+	}
+	c.JSON(http.StatusOK, inventory)
+}
+
 func (h *Handler) ListVercelConnections(c *gin.Context) {
 	if !h.vercelReady(c) {
 		return

@@ -6,13 +6,30 @@ import (
 	"errors"
 	"fmt"
 	"net/url"
+	"path/filepath"
 	"strings"
 )
 
 func (c *Config) Validate() error {
-	if c.VercelCLITeam != "" || len(c.VercelCLIProjects) != 0 {
+	if c.VercelCLITeam != "" || len(c.VercelCLIProjects) != 0 || c.VercelCLIReview != "" {
 		if !c.LoopbackOnly || !c.Env.IsProduction() || c.VercelCLITeam == "" || len(c.VercelCLIProjects) == 0 {
 			return errors.New("config: Vercel CLI needs a loopback-only production server, one team and an explicit project list")
+		}
+		if path := c.VercelCLIReview; path != "" {
+			review, err := filepath.EvalSymlinks(path)
+			if err != nil || !filepath.IsAbs(path) {
+				return errors.New("config: Vercel CLI review file must have an existing absolute path")
+			}
+			if c.StaticDir != "" {
+				root, err := filepath.EvalSymlinks(c.StaticDir)
+				if err != nil {
+					return errors.New("config: cannot verify Vercel CLI review file isolation from static files")
+				}
+				rel, err := filepath.Rel(root, review)
+				if err != nil || filepath.IsLocal(rel) {
+					return errors.New("config: keep the Vercel CLI review file outside static files")
+				}
+			}
 		}
 		if c.LocalAuth.Enabled && c.LocalAuth.AllowSignup {
 			return errors.New("config: disable local signup before enabling the Vercel CLI")

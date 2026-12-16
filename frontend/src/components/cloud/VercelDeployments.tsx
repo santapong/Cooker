@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { Link } from 'react-router-dom';
+import { Link, useSearchParams } from 'react-router-dom';
 import { ApiError } from '../../api/client';
 import { vercelApi } from '../../api/vercel';
 import { useAuth } from '../../auth/OIDCProvider';
@@ -12,6 +12,7 @@ import { Actions, Field, FormError, Select } from '../ui/form';
 import VercelLandingPublish from './VercelLandingPublish';
 import VercelCoverage from './VercelCoverage';
 import IntegrationAccess from '../catalog/IntegrationAccess';
+import { DependencyDirectory } from '../catalog/DependencyMap';
 import './vercel.css';
 
 export default function VercelDeployments() {
@@ -22,6 +23,14 @@ export default function VercelDeployments() {
   const [busy, setBusy] = useState('');
   const [connectionFilter, setConnectionFilter] = useState('');
   const [projectFilter, setProjectFilter] = useState('');
+  const [params, setParams] = useSearchParams();
+  const connectionsOpen = params.get('view') === 'connections';
+  function showConnections(open: boolean) {
+    const next = new URLSearchParams(params);
+    if (open) next.set('view', 'connections');
+    else next.delete('view');
+    setParams(next, { replace: true });
+  }
   const request = useRef(0);
   const mounted = useRef(false);
   const fetch = useCallback(async () => {
@@ -81,7 +90,14 @@ export default function VercelDeployments() {
             onClick={() => void sync(workstation.id)}>{busy === workstation.id || workstation.syncing ? 'Syncing…' : 'Sync now'}</button>}
         </div>
         {workstation.syncError && <p className="vercel-hint">The last sync failed. Previously imported data may be out of date.</p>}
-        <div className="vercel-project-cards">
+        {admin && <div className="catalog-flow-tabs" role="group" aria-label="Project inventory display">
+          <button type="button" className="hud-btn" aria-pressed={!connectionsOpen} onClick={() => showConnections(false)}>Project cards</button>
+          <button type="button" className="hud-btn" aria-pressed={connectionsOpen} onClick={() => showConnections(true)}>Service connections</button>
+        </div>}
+        {admin && connectionsOpen ? (
+          <DependencyDirectory revision={workstation.lastSuccessAt}
+            scope={workstation.projectIds.filter(id => !projectFilter || projectFilter === workstation.id + ':' + id)} />
+        ) : <div className="vercel-project-cards">
           {projects.filter((project) => project.connectionId === workstation.id && workstation.projectIds.includes(project.id)
             && (!projectFilter || projectFilter === `${project.connectionId}:${project.id}`)).map((project) => {
             const history = deployments.filter((deployment) => deployment.connectionId === project.connectionId && deployment.projectId === project.id);
@@ -94,7 +110,7 @@ export default function VercelDeployments() {
                 to={`/pipelines/synced/${encodeURIComponent(project.catalogPipelineId)}${current ? `?deployment=${encodeURIComponent(current.id)}` : ''}`}>Open project DAG <span aria-hidden="true">→</span></Link>}
             </article>;
           })}
-        </div>
+        </div>}
       </section>}
       <div className="vercel-filters">
         <Field label="Vercel account or team"><Select value={connectionFilter} onChange={(e) => { setConnectionFilter(e.target.value); setProjectFilter(''); }} options={[{ value: '', label: 'All connections' }, ...connections.map((connection) => ({ value: connection.id, label: connection.name }))]} /></Field>

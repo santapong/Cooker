@@ -73,6 +73,23 @@ func TestCatalogRegisteredRoutesAuthenticateAndCannotExecuteImports(t *testing.T
 		}
 		return w
 	}
+	// The local database belongs to Cooker, not the imported project. Only
+	// an administrator can inspect it, independently of catalog read access.
+	for _, tc := range []struct {
+		token string
+		code  int
+	}{{"", 401}, {viewer, 403}, {admin, 200}} {
+		res := send(tc.token, "GET", "/api/v1/admin/system/storage", "")
+		if res.Code != tc.code {
+			t.Fatalf("storage response %d, want %d", res.Code, tc.code)
+		}
+		if tc.code != 200 && strings.Contains(res.Body.String(), "engine") {
+			t.Fatal("storage leaked")
+		}
+		if tc.code == 200 && (!strings.Contains(res.Body.String(), `"engine":"memory"`) || res.Header().Get("Cache-Control") != "private, no-store") {
+			t.Fatal("wrong storage response", res.Body.String())
+		}
+	}
 	for _, path := range []string{"/catalog/apps", "/catalog/apps/missing", "/catalog/services", "/catalog/pipelines", "/catalog/pipelines/missing"} {
 		if w := send("", "GET", "/api/v1"+path, ""); w.Code != 401 {
 			t.Fatal("unauthenticated catalog admitted", path, w.Code)

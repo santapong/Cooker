@@ -1412,6 +1412,138 @@ paths:
         "503": { description: No secrets backend configured }
 
   # ---------------------------------------------------------------- admin
+  /api/v1/admin/integrations/vercel/dependencies:
+    get:
+      summary: Read saved Vercel workstation service and storage connections
+      description: >-
+        Administrator only, with configured MFA. No external requests are made.
+        Storage bindings describe current project configuration by environment.
+        Reviewed source paths and provider service lists apply to production only.
+      tags: [admin, integrations]
+      x-required-role: admin
+      responses:
+        "200":
+          description: Last known observations for the selected workstation projects
+          headers:
+            Cache-Control:
+              schema: { type: string, example: no-store }
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [projects, refreshFailed]
+                properties:
+                  lastSuccessAt: { type: string, format: date-time }
+                  refreshFailed: { type: boolean }
+                  projects:
+                    type: array
+                    items:
+                      type: object
+                      required: [projectId, flowId, name, serviceState, services, storageState, stores]
+                      properties:
+                        projectId: { type: string }
+                        flowId: { type: string }
+                        name: { type: string }
+                        framework: { type: string }
+                        productionId: { type: string }
+                        serviceState: { type: string, enum: [observed, application, no-production, unavailable, stale] }
+                        serviceObservedAt: { type: string, format: date-time }
+                        services:
+                          type: array
+                          items:
+                            type: object
+                            required: [name]
+                            properties:
+                              name: { type: string }
+                              type: { type: string }
+                              framework: { type: string }
+                              runtime: { type: string }
+                        storageState: { type: string, enum: [observed, stale, unavailable] }
+                        storageObservedAt: { type: string, format: date-time }
+                        stores:
+                          type: array
+                          items:
+                            type: object
+                            required: [id, name, product, kind, environments]
+                            properties:
+                              id: { type: string }
+                              name: { type: string }
+                              product: { type: string }
+                              kind: { type: string, enum: [postgresql, database, redis, files, configuration, resource] }
+                              environments: { type: array, items: { type: string } }
+                        reviewOutdated: { type: boolean }
+                        review:
+                          type: object
+                          required: [projectId, deploymentId, components, consumers]
+                          properties:
+                            projectId: { type: string }
+                            deploymentId: { type: string }
+                            revision: { type: string }
+                            note: { type: string }
+                            components:
+                              type: array
+                              items:
+                                type: object
+                                required: [name, kind, reference]
+                                properties:
+                                  name: { type: string }
+                                  kind: { type: string }
+                                  reference: { type: string }
+                                  parent: { type: string }
+                                  via: { type: string }
+                                  possiblePeer: { type: string }
+                                  peerCheck:
+                                    type: object
+                                    required: [deploymentId, method, checkedAt]
+                                    properties:
+                                      deploymentId: { type: string }
+                                      method: { type: string, enum: [public-client, health-correlation] }
+                                      checkedAt: { type: string, format: date-time }
+                            consumers:
+                              type: array
+                              items:
+                                type: object
+                                required: [storeId, service, reference]
+                                properties:
+                                  storeId: { type: string }
+                                  service: { type: string }
+                                  reference: { type: string }
+        "401": { description: Sign-in required }
+        "403": { description: Administrator role or additional authentication required }
+        "503": { description: Vercel integration unavailable }
+  /api/v1/admin/system/storage:
+    get:
+      summary: Inspect the database used by this Cooker instance
+      description: >-
+        Admin only, subject to the configured MFA policy. This read-only check
+        describes storage for Cooker records. It makes no claim about databases
+        used by an imported project. Connection addresses and credentials are excluded.
+      tags: [admin, settings]
+      x-required-role: admin
+      responses:
+        "200":
+          description: Current local storage observation
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [storage, cookerVersion, checkedAt]
+                properties:
+                  cookerVersion: { type: string }
+                  checkedAt: { type: string, format: date-time }
+                  storage:
+                    type: object
+                    required: [engine]
+                    properties:
+                      engine: { type: string, enum: [postgresql, memory] }
+                      database: { type: string, description: Logical database name }
+                      version: { type: string, description: Database engine version }
+                      appliedMigrations: { type: integer, minimum: 0 }
+                      pageChecksums: { type: boolean }
+                      transport: { type: string, enum: [unix_socket, tcp] }
+        "401": { description: Sign-in required }
+        "403": { description: Administrator role or additional authentication required }
+        "503": { description: Storage details are temporarily unavailable }
   /api/v1/admin/templates:
     post:
       summary: Create a template (admin + MFA)

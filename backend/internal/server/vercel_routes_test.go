@@ -80,6 +80,22 @@ func TestVercelRegisteredRoutesAuthenticateAndSync(t *testing.T) {
 		}
 		return w
 	}
+	deps := "/api/v1/admin/integrations/vercel/dependencies"
+	for _, tc := range []struct {
+		token string
+		mfa   bool
+		want  int
+	}{
+		{"", false, 401}, {viewerToken, false, 403}, {adminToken, true, 403}, {adminToken, false, 200},
+	} {
+		reply := send(makeRouter(tc.mfa), tc.token, "GET", deps, "")
+		if reply.Code != tc.want {
+			t.Fatal("dependency access", reply.Code, tc.want)
+		}
+		if tc.want == 200 && (!strings.Contains(reply.Body.String(), `"projects":[]`) || reply.Header().Get("Cache-Control") != "no-store") {
+			t.Fatal("unexpected cached inventory")
+		}
+	}
 	base := "/api/v1/admin/integrations/vercel/connections"
 	for _, path := range []string{"/api/v1/admin/integrations/vercel/landing/review", "/api/v1/admin/integrations/vercel/landing/operations/example/deploy", "/api/v1/admin/integrations/vercel/landing/operations/example/check"} {
 		if w := send(router, viewerToken, "POST", path, `{}`); w.Code != 403 {

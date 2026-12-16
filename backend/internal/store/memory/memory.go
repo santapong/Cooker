@@ -4,6 +4,8 @@
 package memory
 
 import (
+	"context"
+
 	"github.com/santapong/cooker/internal/model"
 	"github.com/santapong/cooker/internal/store"
 )
@@ -28,5 +30,8 @@ func New() *store.Store {
 		Users:          &users{byID: map[string]*model.User{}, byEmail: map[string]string{}},
 		APITokens:      &apiTokens{m: map[string]*model.APIToken{}},
 		Licenses:       &licenses{},
+		InspectStorage: func(context.Context) (store.StorageInfo, error) {
+			return store.StorageInfo{Engine: "memory"}, nil
+		},
 	})
 }

@@ -48,6 +48,25 @@ func TestReadinessHandler_DBPingErrorReturns503(t *testing.T) {
 	}
 }
 
+func TestStorageHandlerLimitsAndRedactsFailures(t *testing.T) {
+	gin.SetMode(gin.TestMode)
+	st := store.New(store.Components{InspectStorage: func(ctx context.Context) (store.StorageInfo, error) {
+		if deadline, ok := ctx.Deadline(); !ok || time.Until(deadline) > readinessProbeTimeout {
+			t.Fatal("missing query deadline")
+		}
+		return store.StorageInfo{Engine: "postgresql", Database: "private-name"}, errors.New("private-driver-error")
+	}})
+	for _, source := range []*store.Store{st, nil, store.New(store.Components{})} {
+		w := httptest.NewRecorder()
+		router := gin.New()
+		router.GET("/storage", storageHandler(source))
+		router.ServeHTTP(w, httptest.NewRequest(http.MethodGet, "/storage", nil))
+		if w.Code != http.StatusServiceUnavailable || w.Body.String() != `{"error":"Cooker storage details are unavailable"}` {
+			t.Fatal("storage failure must not disclose driver details", w.Code, w.Body.String())
+		}
+	}
+}
+
 func TestReadinessHandler_AllOK(t *testing.T) {
 	gin.SetMode(gin.TestMode)
 	st := memory.New() // in-memory has nil ping → reports ok
