@@ -45,6 +45,30 @@ RUN CGO_ENABLED=0 GOOS=linux go build \
     -ldflags "-s -w -X main.version=${VERSION} -X main.commit=${COMMIT} -X main.date=${BUILD_DATE}" \
     -o /cooker ./cmd/cooker/
 
+# Build the pinned kubectl source with the same patched Go toolchain as
+# Cooker. The upstream v1.37.4 executable still embeds Go 1.26.11 and x/net 0.62.
+FROM --platform=$BUILDPLATFORM golang:1.27.5-alpine AS kubectl-build
+ARG KUBECTL_VERSION=v1.37.4
+ARG TARGETARCH
+WORKDIR /src
+RUN set -eu; \
+    url="https://dl.k8s.io/release/${KUBECTL_VERSION}/kubernetes-src.tar.gz"; \
+    wget -qO /tmp/src.tgz "$url"; \
+    wget -qO /tmp/src.sha256 "$url.sha256"; \
+    echo "$(cat /tmp/src.sha256)  /tmp/src.tgz" | sha256sum -c -; \
+    tar -xzf /tmp/src.tgz; \
+    rm /tmp/src.tgz /tmp/src.sha256
+# Use the release's local staging modules and let Go verify the module
+# graph. The bundled vendor directory contains the older transport library.
+ENV GOWORK=off CGO_ENABLED=0 GOTOOLCHAIN=local
+RUN set -eu; \
+    go mod edit -require=golang.org/x/net@v0.64.0; \
+    version="${KUBECTL_VERSION#v}"; minor="${version#*.}"; \
+    pkg=k8s.io/component-base/version; \
+    GOOS=linux GOARCH="${TARGETARCH:-amd64}" go build -mod=mod -trimpath \
+      -ldflags "-s -w -X $pkg.gitVersion=${KUBECTL_VERSION}+cooker.1 -X $pkg.gitMajor=${version%%.*} -X $pkg.gitMinor=${minor%%.*} -X $pkg.gitTreeState=dirty" \
+      -o /kubectl ./cmd/kubectl
+
 # --- Final image ---
 FROM alpine:3.24
 # git:        used by internal/source/github to clone App repos
@@ -57,38 +81,13 @@ FROM alpine:3.24
 # defaults). UAT compose passes the host's docker group GID via
 # group_add so this user can still access the bind-mounted
 # /var/run/docker.sock; see docker-compose.uat.yml and Makefile.
-ARG KUBECTL_VERSION=v1.37.4
-# L (multi-arch): use ARG TARGETARCH so `docker buildx build --platform`
-# works correctly. BuildKit sets TARGETARCH automatically (amd64, arm64,
-# etc.) when building for a non-native platform. Without this, a cross-
-# platform build would download the amd64 binary into an arm64 image.
-ARG TARGETARCH
-# The alpine:3.24 base tag locks the apk package set. Pinning
-# individual apk versions on top of that is fragile because the
-# 3.19 line backports security fixes (so the -rN revision floats
-# within the same upstream version) — and a CI build in 6 months
-# would fail to find the exact -r revision pinned today. The
-# stronger reproducibility move is to pin the FROM tag to a
-# digest (alpine:3.24@sha256:...) which we'll do once we have a
-# digest-pinning workflow.
-#
-# Fetch kubectl and verify against the upstream-published SHA256 so a
-# compromised mirror or in-flight tampering cannot inject a malicious
-# binary that would run with docker.sock and kubeconfig access.
 # Apply security revisions published after the base image was built.
 RUN apk upgrade --no-cache \
  && apk add --no-cache ca-certificates git docker-cli docker-cli-compose \
  && docker compose version \
- && kubectl_arch="${TARGETARCH:-amd64}" \
- && wget -qO /usr/local/bin/kubectl \
-      https://dl.k8s.io/release/${KUBECTL_VERSION}/bin/linux/${kubectl_arch}/kubectl \
- && wget -qO /tmp/kubectl.sha256 \
-      https://dl.k8s.io/release/${KUBECTL_VERSION}/bin/linux/${kubectl_arch}/kubectl.sha256 \
- && echo "$(cat /tmp/kubectl.sha256)  /usr/local/bin/kubectl" | sha256sum -c - \
- && rm /tmp/kubectl.sha256 \
- && chmod +x /usr/local/bin/kubectl \
  && addgroup -g 65532 -S cooker \
  && adduser -u 65532 -S -G cooker -H -h /nonexistent cooker
+COPY --from=kubectl-build --chmod=0755 /kubectl /usr/local/bin/kubectl
 COPY --from=backend-build --chown=65532:65532 /cooker /usr/local/bin/cooker
 COPY --from=frontend-build --chown=65532:65532 /app/frontend/dist /usr/share/cooker/static
 
