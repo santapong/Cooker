@@ -21,7 +21,7 @@ export class ApiError extends Error {
   }
 }
 
-async function request<T>(path: string, options?: RequestInit): Promise<T> {
+async function request<T>(path: string, options?: RequestInit, stepUp = true): Promise<T> {
   const headers: Record<string, string> = {
     'Content-Type': 'application/json',
     ...(options?.headers as Record<string, string> | undefined),
@@ -43,7 +43,7 @@ async function request<T>(path: string, options?: RequestInit): Promise<T> {
     throw new Error('Unauthorized');
   }
 
-  if (res.status === 403) {
+  if (res.status === 403 && stepUp) {
     // Step-up MFA challenge: backend returns
     //   {"error":"mfa_required","acr_values":["mfa", ...]}
     // Re-issue the sign-in redirect with acr_values so the IdP runs
@@ -70,6 +70,12 @@ async function request<T>(path: string, options?: RequestInit): Promise<T> {
 
 export function get<T>(path: string, signal?: AbortSignal): Promise<T> {
   return request<T>(path, { signal });
+}
+
+// An optional admin read must not interrupt a less privileged page with
+// an automatic step-up. The server still enforces MFA and returns 403.
+export function getOptional<T>(path: string, signal?: AbortSignal): Promise<T> {
+  return request<T>(path, { signal }, false);
 }
 
 /** Optional paging for list endpoints (?limit=&offset=). Backend

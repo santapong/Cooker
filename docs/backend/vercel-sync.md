@@ -41,7 +41,86 @@ whole snapshot. No provider token is copied into Cooker. There is no scheduled
 CLI polling, publication, alias lookup or team-wide discovery. On failure the
 last successful snapshot remains visible with its original timestamp.
 
-To retire the profile, remove both CLI settings and restart the server. The
+### Reading a project's service map
+
+After a manual sync, open **Cloud → Service connections** as an administrator.
+Search by project, service or store. Choose a row to inspect the graph. The
+**Connections** tab on the project DAG opens the same map. Select a node to
+see its parent, observation time or source reference. Use the project picker
+to compare projects and the environment selector to check bindings. The
+deployment history remains available in **History**.
+
+- **App database** shows a provider resource linked to the selected environment.
+  **Cooker storage** describes Cooker's own catalog database. Blob stores
+  appear separately. A resource name can differ from a logical database name.
+- **Linked store** means Vercel reports a project binding. **Storage client**
+  adds reviewed code in a component that can use this store. Neither observation
+  verifies a live query, selected driver or active network connection.
+- A dashed edge identifies a possible destination. A solid API edge marked
+  **Verified** has a dated check for both deployments. Select the node to
+  see what was checked. Each project retains its own database attribution.
+- An empty successful result means Vercel reported no matching store. External
+  databases or services configured elsewhere can be absent. A failed check
+  shows an earlier observation with its timestamp, or an unavailable state
+  when no previous observation exists.
+
+The workstation reads [storage status](https://vercel.com/docs/cli/storage)
+for each configured project and checks the current production deployment
+against its team and project. Only production has service and source overlays.
+Other environments show their own current bindings. The map always describes
+the last sync, even when entered from an older history record. Refreshing the
+page reads the saved snapshot. **Sync now** repeats the provider reads.
+Storage labels and code notes are restricted to the administrator endpoint
+`GET /api/v1/admin/integrations/vercel/dependencies`. Provider-reported
+deployment services can also appear in the regular Services view.
+
+### Optional private source review
+
+For a release whose code was inspected, set `COOKER_VERCEL_CLI_REVIEW_FILE`
+to the absolute path of an operator-owned JSON file with mode `0600` outside
+the served directory. The server reads it at startup. Use only short display
+labels, relative repository paths and exact identifiers. Keep credentials,
+variable values, connection URLs and source contents out of this file. Leave
+the setting unset for provider observations alone.
+
+```json
+{
+  "teamId": "team_REPLACE",
+  "projects": [{
+    "projectId": "prj_FIRST",
+    "deploymentId": "dpl_REPLACE",
+    "revision": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+    "components": [
+      {"name": "web", "kind": "Frontend", "reference": "src/index.ts"},
+      {"name": "api", "kind": "Go", "parent": "web", "via": "Calls /api", "reference": "vercel.json"}
+    ],
+    "consumers": [
+      {"storeId": "store_REPLACE", "service": "api", "reference": "api/db.go:24"}
+    ]
+  }]
+}
+```
+
+List parents before children. A component may have a `possiblePeer` with
+another configured project ID. To record a verified path, include the source
+revision and add an optional `peerCheck` to that component. For example,
+`{"deploymentId":"dpl_TARGET","method":"public-client","checkedAt":"2026-01-10T10:00:00Z"}`
+identifies the exact destination deployment and the observation time. The
+`public-client` method requires a deployed client target and a successful
+public request. Use `health-correlation` for matching health requests on both
+services. It establishes the health path only. These are private operator
+observations. Cooker does not probe projects or read their environment values.
+The next successful sync hides the check if the target deployment changes
+and hides the source review if the caller changes.
+
+Only use a consumer when the reviewed client and the observed production
+binding agree. A changed deployment or conflicting revision hides the old
+review. Repeat the review against the new release before updating the file.
+A change to the provider bindings takes effect at the next successful sync.
+
+### Retiring the workstation connection
+
+To retire the profile, remove all CLI settings and restart the server. The
 old inventory is then hidden. An administrator can disconnect the inactive
 record in Settings, which deletes its retained history from Cooker. Do this
 before configuring a different scope.

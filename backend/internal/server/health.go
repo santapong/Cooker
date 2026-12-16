@@ -14,6 +14,26 @@ import (
 
 const readinessProbeTimeout = 1 * time.Second
 
+// storageHandler is admin-only. Keep these details out of public readiness
+// and provider snapshots, and never forward driver errors to the browser.
+func storageHandler(st *store.Store) gin.HandlerFunc {
+	return func(c *gin.Context) {
+		c.Header("Cache-Control", "private, no-store")
+		ctx, cancel := context.WithTimeout(c.Request.Context(), readinessProbeTimeout)
+		defer cancel()
+		info, err := st.InspectStorage(ctx)
+		if err != nil {
+			c.JSON(http.StatusServiceUnavailable, gin.H{"error": "Cooker storage details are unavailable"})
+			return
+		}
+		c.JSON(http.StatusOK, gin.H{
+			"storage":       info,
+			"cookerVersion": BuildVersion,
+			"checkedAt":     time.Now().UTC(),
+		})
+	}
+}
+
 // livenessHandler reports whether the process is up. The Gin router
 // being able to serve this route is itself the answer.
 func livenessHandler() gin.HandlerFunc {

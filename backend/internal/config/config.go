@@ -25,6 +25,7 @@ type Config struct {
 	LoopbackOnly       bool
 	VercelCLITeam      string
 	VercelCLIProjects  []string
+	VercelCLIReview    string
 	DatabaseURL        string
 	RedisURL           string
 	AllowedOrigins     []string
@@ -430,6 +431,7 @@ func Load() *Config {
 		LoopbackOnly:       getEnvBool("COOKER_LOOPBACK_ONLY", false),
 		VercelCLITeam:      getEnv("COOKER_VERCEL_CLI_TEAM_ID", ""),
 		VercelCLIProjects:  getEnvCSV("COOKER_VERCEL_CLI_PROJECT_IDS", nil),
+		VercelCLIReview:    getEnv("COOKER_VERCEL_CLI_REVIEW_FILE", ""),
 		DatabaseURL:        getEnv("DATABASE_URL", "postgres://cooker:cooker@localhost:5432/cooker?sslmode=disable"),
 		RedisURL:           getEnv("REDIS_URL", "redis://localhost:6379"),
 		AllowedOrigins:     getEnvCSV("COOKER_ALLOWED_ORIGINS", originDefault),

@@ -50,6 +50,8 @@ type Connection struct {
 }
 
 type Snapshot struct {
+	// Kept out of View. Only the administrator dependency route projects this metadata.
+	Dependencies []ProjectDependencies `json:"dependencies,omitempty"`
 	Projects     []Project             `json:"projects"`
 	Deployments  []Deployment          `json:"deployments"`
 	Coverage     *ProjectCoverage      `json:"coverage,omitempty"`

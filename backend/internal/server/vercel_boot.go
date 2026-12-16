@@ -45,6 +45,12 @@ func bootVercel(ctx context.Context, cfg *config.Config, codec *crypto.Codec, jo
 			}
 			return nil, nil, err
 		}
+		if err := svc.EnableDependencyMaps(cfg.VercelCLIReview); err != nil {
+			if owned != nil {
+				_ = owned.Close()
+			}
+			return nil, nil, err
+		}
 	}
 	return svc, owned, nil
 }

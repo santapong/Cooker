@@ -365,6 +365,7 @@ type Store struct {
 	Licenses       LicenseStore
 	close          func() error
 	ping           func(context.Context) error
+	inspectStorage func(context.Context) (StorageInfo, error)
 }
 
 // Components carries the concrete store implementations plus optional
@@ -393,6 +394,8 @@ type Components struct {
 	// Ping probes liveness; nil for backends without one (Ping then
 	// reports healthy unconditionally).
 	Ping func(context.Context) error
+	// InspectStorage reads only safe metadata from this store, never its connection settings.
+	InspectStorage func(context.Context) (StorageInfo, error)
 }
 
 // New builds a Store from its Components.
@@ -415,7 +418,26 @@ func New(c Components) *Store {
 		Licenses:       c.Licenses,
 		close:          c.Close,
 		ping:           c.Ping,
+		inspectStorage: c.InspectStorage,
 	}
+}
+
+// StorageInfo describes Cooker's own catalog persistence. A provider
+// deployment's database is a separate relationship.
+type StorageInfo struct {
+	Engine            string `json:"engine"`
+	Database          string `json:"database,omitempty"`
+	Version           string `json:"version,omitempty"`
+	AppliedMigrations int    `json:"appliedMigrations,omitempty"`
+	PageChecksums     *bool  `json:"pageChecksums,omitempty"`
+	Transport         string `json:"transport,omitempty"`
+}
+
+func (s *Store) InspectStorage(ctx context.Context) (StorageInfo, error) {
+	if s == nil || s.inspectStorage == nil {
+		return StorageInfo{}, errors.New("storage inspection unavailable")
+	}
+	return s.inspectStorage(ctx)
 }
 
 // Close releases resources held by the underlying driver, if any.

@@ -136,7 +136,32 @@ func NewStore(ctx context.Context, databaseURL string) (*store.Store, error) {
 		Licenses:       NewLicenseStore(db),
 		Close:          db.Close,
 		Ping:           db.PingContext,
+		InspectStorage: func(ctx context.Context) (store.StorageInfo, error) {
+			return inspectStorage(ctx, db)
+		},
 	}), nil
+}
+
+// Query the active connection, not the configured DSN. server_version_num
+// excludes the distribution suffix and other host-specific build details.
+func inspectStorage(ctx context.Context, db *sql.DB) (store.StorageInfo, error) {
+	var database, transport string
+	var version, applied int
+	var checksums bool
+	err := db.QueryRowContext(ctx, `SELECT current_database(),
+		current_setting('server_version_num')::integer,
+		current_setting('data_checksums') = 'on', count(*),
+		CASE WHEN inet_server_addr() IS NULL THEN 'unix_socket' ELSE 'tcp' END
+		FROM schema_migrations`).
+		Scan(&database, &version, &checksums, &applied, &transport)
+	if err != nil {
+		return store.StorageInfo{}, err
+	}
+	return store.StorageInfo{
+		Engine: "postgresql", Database: database,
+		Version:           fmt.Sprintf("%d.%d", version/10000, version%10000),
+		AppliedMigrations: applied, PageChecksums: &checksums, Transport: transport,
+	}, nil
 }
 
 // pingWithBackoff retries Ping with jittered exponential backoff up to
