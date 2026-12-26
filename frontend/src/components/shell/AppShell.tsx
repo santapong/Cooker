@@ -4,6 +4,7 @@ import { useAuth } from '../../auth/OIDCProvider';
 import { useUIStore, type ThemeMode } from '../../stores/uiStore';
 import { useConfigurationDraftStore } from '../../stores/configurationDraftStore';
 import { usePipelineStore } from '../../stores/pipelineStore';
+import { DirectoryContext, type DirectoryVisit } from '../catalog/connectionReturn';
 import InstrumentRail from './InstrumentRail';
 import TopStrip from './TopStrip';
 import { navItemVisible, NAV_ITEMS } from './navItems';
@@ -14,6 +15,9 @@ export default function AppShell({ children, theme }: { children: ReactNode; the
   const calm = useUIStore((s) => s.calmMode);
   const { user } = useAuth();
   const owner = user?.sub ?? null;
+  const [visit, remember] = useState<DirectoryVisit>();
+  const mapOwner = user?.roles.includes('admin') ? owner : null;
+  useLayoutEffect(() => { remember(undefined); }, [mapOwner]);
   useLayoutEffect(() => {
     useConfigurationDraftStore.getState().setOwner(owner);
     usePipelineStore.getState().clearDrafts();
@@ -70,7 +74,10 @@ export default function AppShell({ children, theme }: { children: ReactNode; the
       <a className="workspace-skip" href="#main">Skip to workspace</a>
       {!mobile && <InstrumentRail onSearch={openSearch} />}
       <TopStrip theme={theme} onOpenNavigation={() => drawer.current?.showModal()} onSearch={openSearch} />
-      <main id="main" className="shell-main" tabIndex={-1}>{children}<footer className="workspace-footer">Cooker / Built to be understood.<Link to="/docs">Need a hand? Read the guides ↗</Link></footer></main>
+      <main id="main" className="shell-main" tabIndex={-1}>
+        <DirectoryContext.Provider value={{ visit, remember }}>{children}</DirectoryContext.Provider>
+        <footer className="workspace-footer">Cooker / Built to be understood.<Link to="/docs">Need a hand? Read the guides ↗</Link></footer>
+      </main>
       {mobile && <dialog ref={drawer} className="workspace-drawer" aria-label="Workspace navigation">
         <button className="drawer-close hud-btn" type="button" onClick={() => drawer.current?.close()} aria-label="Close workspace navigation">Close ×</button>
         <InstrumentRail onSearch={openSearch} onNavigate={() => drawer.current?.close()} />

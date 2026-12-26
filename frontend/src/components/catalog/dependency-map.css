@@ -15,7 +15,11 @@
 .shell .dependency-map select.input, .shell .map-directory select.input {
   min-width: 0; width: 100%; text-transform: capitalize; appearance: auto; background-image: none;
 }
-.shell .map-directory input.input { min-width: 0; width: 100%; }
+.shell .map-directory input.input { min-width: 0; width: 100%; text-overflow: ellipsis; }
+.map-summary { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; }
+.map-summary > .workspace-note { flex: 1 1 360px; }
+.map-summary strong { color: var(--ink-1); font-weight: 550; }
+.map-summary .hud-btn { font-size: 13px; }
 .map-storage {
   font-size: 13px; justify-content: start; gap: 10px; color: var(--ink-2);
   padding: 12px 16px; background: var(--hull-0); border-radius: 10px; overflow-wrap: anywhere;
@@ -32,6 +36,18 @@
 .shell .viewing-connections { padding-block: 17px; gap: 16px; }
 .shell .viewing-connections .provider-flow { padding: 15px 18px; gap: 11px; }
 .shell .viewing-connections .map-storage { padding: 8px 13px; }
+@media (max-width: 540px) {
+  .viewing-connections .workspace-page-head { gap: 4px; }
+  .viewing-connections .provider-picker { gap: 4px 8px; }
+  .viewing-connections .provider-picker > .field { flex-basis: 130px; }
+  .viewing-connections .provider-picker > a { flex-basis: 100%; }
+  .shell .synced-pipeline.viewing-connections { padding: 12px 14px; gap: 10px; }
+  .shell .viewing-connections .panel.provider-flow { padding: 12px; }
+  .shell .viewing-connections .map-storage { padding-inline: 10px; gap: 6px 10px; }
+  .viewing-connections .map-storage label { width: 100%; gap: 4px 8px; }
+  .shell .viewing-connections .map-storage select.input { flex: 1 1 125px; min-width: 125px; padding-inline: 8px; }
+  .viewing-connections .dependency-map { gap: 10px; }
+}
 .map-origin { display: none; font-size: 12px; color: var(--ink-2); }
 .map-tree .map-origin { display: block; }
 .cloud-entry .catalog-flow-tabs { display: inline-flex; align-items: center; gap: 5px; flex-wrap: wrap; }
@@ -66,6 +82,7 @@
 .map-record { border-top: 1px solid var(--line); }
 .shell a.map-record { color: var(--ink-2); text-decoration: none; }
 .shell a.map-record:hover, .shell a.map-record:focus-visible { background: var(--hull-2); color: var(--ink-1); }
+.map-record:is(:hover, :focus-visible) .map-view-action { color: var(--ember-hover); }
 .map-cell-heading { display: none; }
 .map-view-action { font-weight: 550; font-size: 13px; }
 button.map-view-action { text-align: start; min-height: 38px; padding: 0; background: transparent; border: 0; cursor: pointer; }

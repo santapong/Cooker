@@ -342,6 +342,84 @@ test('Cloud filters database links separately from unavailable checks and opens 
   expect(writes).toEqual([]);
 });
 
+test('Back to results restores the connection search and keyboard position in this tab only', async ({ page }) => {
+  const { writes } = await projectConnections(page);
+  await page.emulateMedia({ colorScheme: 'light' });
+  await page.goto('/cloud?view=connections');
+  const list = page.getByRole('region', { name: 'Project connections' });
+  const account = page.getByRole('combobox', { name: 'Vercel account or team', exact: true });
+  const project = page.getByRole('combobox', { name: 'Vercel project', exact: true });
+  await account.selectOption('workstation-cli');
+  await project.selectOption('workstation-cli:prj_other');
+  const env = list.getByLabel('Environment');
+  const db = list.getByLabel('Database');
+  const search = list.getByRole('searchbox');
+  const row = list.getByRole('link', { name: /^Search API\b/ });
+  await env.selectOption('development');
+  await db.selectOption('linked');
+  await search.fill('dev-only');
+  await row.press('Enter');
+  await expect(page.getByLabel('Map environment')).toHaveValue('development');
+  await page.getByLabel('Map environment').selectOption('preview');
+  await page.getByLabel('Switch project').selectOption('vflow_fixture');
+  await expect(page.getByLabel('Switch project')).toHaveValue('vflow_fixture');
+  await page.getByRole('link', { name: /Back to results/ }).press('Enter');
+  await expect(page).toHaveURL(/\/cloud\?view=connections$/);
+  await expect(row).toBeFocused();
+  await expect(page.locator('html')).toHaveAttribute('data-theme', 'light');
+  const focus = await new AxeBuilder({ page }).include('.map-directory').analyze();
+  expect(focus.violations.filter(v => ['critical', 'serious'].includes(v.impact ?? ''))).toEqual([]);
+  await expect(env).toHaveValue('development');
+  await expect(db).toHaveValue('linked');
+  await expect(search).toHaveValue('dev-only');
+  await expect(account).toHaveValue('workstation-cli');
+  await expect(project).toHaveValue('workstation-cli:prj_other');
+  expect(await page.evaluate(() => JSON.stringify([history.state, localStorage, sessionStorage]).includes('dev-only'))).toBe(false);
+  await page.reload();
+  await expect(search).toHaveValue('');
+  await expect(list.getByRole('link')).toHaveCount(3);
+  expect(writes).toEqual([]);
+});
+
+test('returning after a new sync drops the previous snapshot selection', async ({ page }) => {
+  const { inventory, writes } = await projectConnections(page);
+  await page.goto('/cloud?view=connections');
+  const list = page.getByRole('region', { name: 'Project connections' });
+  await list.getByRole('searchbox').fill('landing');
+  await list.getByRole('link', { name: /Cooker landing/ }).click();
+  const back = page.getByRole('link', { name: /Back to results/ });
+  await expect(back).toBeVisible();
+  inventory.lastSuccessAt = '2026-10-03T15:00:00Z';
+  await back.click();
+  await expect(list.getByRole('searchbox')).toHaveValue('');
+  await expect(list.getByRole('link')).toHaveCount(3);
+  await expect(list.getByRole('link').first()).not.toBeFocused();
+  expect(writes).toEqual([]);
+});
+
+test('incomplete checks and empty connection searches have an accessible way out on mobile', async ({ page }) => {
+  const { writes } = await projectConnections(page);
+  await page.setViewportSize({ width: 320, height: 800 });
+  const error = 'inventory_unavailable_for_this_workspace_until_the_next_refresh';
+  await page.route('**/api/v1/cloud/inventory', route => route.fulfill({ status: 503, json: { error } }));
+  await page.goto('/cloud?view=connections');
+  const list = page.getByRole('region', { name: 'Project connections' });
+  await list.getByRole('button', { name: 'Review incomplete checks' }).click();
+  await expect(list.getByRole('link')).toContainText('Unconfirmed');
+  await list.getByRole('searchbox').fill('no-such-service');
+  await expect(list.getByRole('status')).toContainText('No matching projects');
+  await expect(list.getByRole('link')).toHaveCount(0);
+  await list.getByRole('button', { name: 'Clear filters' }).press('Enter');
+  await expect(list.getByRole('searchbox')).toBeFocused();
+  await expect(list.getByRole('link')).toHaveCount(3);
+  await expect(page.locator('.cloud-inventory-section [role="alert"]')).toHaveText(error);
+  expect(await page.locator('.shell-main').evaluate(el => el.scrollWidth <= el.clientWidth + 1)).toBe(true);
+  await list.getByRole('link', { name: /^Search API\b/ }).click();
+  await expect(page.getByRole('link', { name: /Back to results/ })).toBeInViewport();
+  await expect(page.locator('.map-node[data-kind=project]')).toBeInViewport();
+  expect(writes).toEqual([]);
+});
+
 test('the map switches projects and environments without mixing environments or requiring a deployment', async ({ page }) => {
   const { writes } = await projectConnections(page);
   await page.goto('/pipelines/synced/vflow_fixture?view=connections');

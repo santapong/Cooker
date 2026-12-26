@@ -16,7 +16,8 @@
   gap: 10px 18px;
 }
 
-.synced-pipeline .workspace-page-head { align-items: center; flex-wrap: wrap; }
+/* The picker uses a horizontal flex basis. Let it wrap below the title on phones. */
+.synced-pipeline .workspace-page-head { align-items: center; flex-flow: row wrap; }
 .synced-pipeline .workspace-page-head > div:first-child { flex: 1 1 190px; min-width: 0; }
 .provider-picker { align-items: end; flex: 1 1 540px; min-width: 0; justify-content: end; }
 .provider-picker .input, .provider-picker > a { overflow-wrap: anywhere; }
