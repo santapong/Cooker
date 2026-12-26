@@ -94,8 +94,10 @@ const workspaceDag = (() => {
     }));
     const skipped=graph.edges.filter(([from,to])=>rank.get(to)-rank.get(from)>1);
     const before=skipped.filter(([from,to])=>narrow?positions[from].x<=positions[to].x:positions[from].y<=positions[to].y).length, after=skipped.length-before;
-    const start=narrow?32+Math.max(0,before-1)*44:before?72+(before-1)*44:46;
-    const end=narrow?32+Math.max(0,after-1)*44:after?72+(after-1)*44:46;
+    // Only reserve side lanes when a wire skips over another stage.
+    const gutter = skipped.length ? 32 : 4;
+    const start=narrow?gutter+Math.max(0,before-1)*44:before?72+(before-1)*44:46;
+    const end=narrow?gutter+Math.max(0,after-1)*44:after?72+(after-1)*44:46;
     for(const p of Object.values(positions)){if(narrow)p.x+=start;else p.y+=start;}
     return {positions,rank,columns,width:narrow?start+end+max*208-40:64+columns.length*256-88,height:narrow?92+columns.length*224-104:start+end+max*200-80,narrow};
   }
@@ -152,9 +154,12 @@ const workspaceDag = (() => {
   function page(id) {
     const example=workspaceExamples.get(id);
     return pageHeading(names[id],example?example.description:id==='n8n'?'See what starts first, and what each service waits for.':'See what runs first, and what each step waits for.',`<a class="button" href="${example?'#pipelines':id==='n8n'?'#example/n8n':'#app/'+id+'/pipeline'}">${example?'All pipeline examples':id==='n8n'?'Back to n8n stack':'Back to App'}</a>`,'PIPELINE / DAG')+`
-    ${workspaceExamples.chooser(id)}
     <div class="dag-workspace ${example?'dag-large-example':''}" data-dag-id="${id}">
-      <div class="dag-reading-guide"><span class="dag-guide-symbol" aria-hidden="true">A → B</span><div><strong>${example?'Every arrow explains what the next step waits for.':id==='n8n'?'A must be healthy before B can start.':'A must finish successfully before B can start.'}</strong><p>${example?'Tasks must succeed; services must become healthy. This is an illustrative release plan. ':id==='n8n'?'This is the startup order. ':'Follow each arrow toward the step that waits. '}Select a numbered connection to see why it is needed.</p></div>${id==='n8n'?'<a href="#example/n8n">How the services work together ↗</a>':''}</div>
+      <button type="button" class="dag-guide-toggle" aria-expanded="false" aria-controls="dag-guide">Examples and reading guide</button>
+      <div id="dag-guide">
+        ${workspaceExamples.chooser(id)}
+        <div class="dag-reading-guide"><span class="dag-guide-symbol" aria-hidden="true">A → B</span><div><strong>${example?'Every arrow explains what the next step waits for.':id==='n8n'?'A must be healthy before B can start.':'A must finish successfully before B can start.'}</strong><p>${example?'Tasks must succeed; services must become healthy. This is an illustrative release plan. ':id==='n8n'?'This is the startup order. ':'Follow each arrow toward the step that waits. '}Select a numbered connection to see why it is needed.</p></div>${id==='n8n'?'<a href="#example/n8n">How the services work together ↗</a>':''}</div>
+      </div>
       ${example?`<div class="dag-phase-guide"><p><strong>${example.size} deployment · ${example.nodes.length} steps</strong><span>Jump through the release to explore the full map.</span></p><div aria-label="Release phases">${example.phases.map((phase,i)=>`<button type="button" data-dag-phase="${phase}"><span>${i+1}</span>${phase}</button>`).join('')}</div><label for="dag-jump">Find a step</label><select id="dag-jump"></select><small>Scroll inside the map to pan. Selecting a phase or step brings it into view at a readable size. Step list shows every requirement as text.</small></div>`:''}
       <div class="dag-commandbar"><div><span class="dag-draft-label">EXAMPLE DRAFT</span><strong id="dag-counts"></strong><span id="dag-save-state" role="status"></span></div><div class="dag-actions"><button class="button" type="button" data-dag-action="add">${icon('plus')} Add stage</button><button class="button" type="button" data-dag-action="validate">Validate</button><button class="button primary" type="button" data-dag-action="save">Save example</button></div></div>
       <div class="dag-layout"><section class="dag-board" aria-label="Pipeline graph editor">
@@ -180,13 +185,23 @@ const workspaceDag = (() => {
     const say=(message,error=false)=>{q('#dag-feedback').textContent=message;q('#dag-feedback').classList.toggle('is-error',error);};
     const selected=()=>s.graph.nodes.find(n=>n.id===s.selected)||s.graph.nodes[0];
     function paint(){
-      drawing=layout(s.graph,window.innerWidth<=780);
+      const width = viewport.clientWidth || q('.dag-board').clientWidth;
+      const standard = !workspaceExamples.get(id);
+      drawing = layout(s.graph, window.innerWidth <= 780);
+      // A horizontal gap has 81 usable pixels before scaling. Keep room
+      // for a 44 px connection control even when the sidebar takes space.
+      if (standard && !drawing.narrow && (q('.dag-board').clientWidth - 24) / drawing.width < 44 / 81) {
+        drawing = layout(s.graph, true);
+      }
       root.dataset.direction=drawing.narrow?'vertical':'horizontal';
-      const width=viewport.clientWidth||root.clientWidth;
-      const fit=Math.min((width-24)/drawing.width,((viewport.clientHeight||430)-24)/drawing.height);
+      const fitWidth = (width-24)/drawing.width;
+      // On phones use the width for readable stages, then pan vertically.
+      const compact = drawing.narrow && standard;
+      const fit = compact ? fitWidth : Math.min(fitWidth, ((viewport.clientHeight||430)-24)/drawing.height);
       scale=s.zoom??Math.min(1,Math.max(.5,fit));
       const surface=q('#dag-surface');surface.style.width=drawing.width+'px';surface.style.height=drawing.height+'px';surface.style.transform=`scale(${scale})`;
       surface.style.setProperty('--dag-scale',scale);
+      surface.style.left = compact ? Math.max(12, (width - drawing.width * scale) / 2) + 'px' : '';
       q('#dag-space').style.width=Math.max(width,drawing.width*scale+24)+'px';q('#dag-space').style.height=drawing.height*scale+24+'px';
       const drawn=connections(s.graph,drawing), active=e=>s.connection?e.key===s.connection:e.from===s.selected||e.to===s.selected;
       const chosen=drawn.find(e=>e.key===s.connection);
@@ -232,9 +247,16 @@ const workspaceDag = (() => {
       if(!s.graph.nodes.some(n=>n.id===nodeId))return;
       s.selected=nodeId;s.connection=null;s.view='graph';s.zoom=1;refresh();
       const p=drawing.positions[nodeId];viewport.scrollTo({left:Math.max(0,12+(p.x+nodeWidth/2)*scale-viewport.clientWidth/2),top:Math.max(0,12+(p.y+nodeHeight/2)*scale-viewport.clientHeight/2),behavior:'instant'});
+      // Centering inside the canvas is not enough if the picker is above the fold.
+      q('.dag-node[aria-pressed="true"]')?.scrollIntoView({block:'nearest',inline:'nearest',behavior:'instant'});
     }
     root.addEventListener('change',event=>{if(event.target.id==='dag-jump')jumpTo(event.target.value);});
     root.addEventListener('click',event=>{
+      const guide=event.target.closest('.dag-guide-toggle');
+      if(guide){
+        guide.setAttribute('aria-expanded',String(guide.getAttribute('aria-expanded')!=='true'));
+        return;
+      }
       const phase=event.target.closest('[data-dag-phase]');if(phase){const n=s.graph.nodes.find(n=>n.phase===phase.dataset.dagPhase);if(n)jumpTo(n.id);return;}
 
       const node=event.target.closest('[data-dag-node]');if(node){s.selected=node.dataset.dagNode;s.connection=null;refresh(true);return;}

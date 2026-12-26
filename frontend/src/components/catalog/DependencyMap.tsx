@@ -1,10 +1,12 @@
-import { useId, useLayoutEffect, useRef, useState } from 'react';
-import { Link, useSearchParams } from 'react-router-dom';
+import { useContext, useId, useLayoutEffect, useRef, useState } from 'react';
+import { Link, useLocation, useSearchParams } from 'react-router-dom';
 import { AppsIcon, CloudIcon, DatabaseIcon, PipelinesIcon, RegistryIcon } from '../icons';
 import { timeAgo } from '../../utils/time';
 import { buildNodes, connectionURL, currentReview, database, databaseSummary, peerCheckFor, possiblePeers, serviceNames,
   storesIn, targets, type MapNode, type ProjectMap } from './projectMap';
 import { useProjectMaps } from './useProjectMaps';
+import { DirectoryContext, type DirectoryVisit } from './connectionReturn';
+import { useAuth } from '../../auth/OIDCProvider';
 import './dependency-map.css';
 
 function DatabaseName({ project, env }: { project: ProjectMap; env: string }) {
@@ -15,13 +17,41 @@ function DatabaseName({ project, env }: { project: ProjectMap; env: string }) {
   </span>;
 }
 
-type DirectoryProps = { revision?: string; scope: string[] };
+interface DirectoryProps {
+  revision?: string;
+  scope: string[];
+  accountId: string;
+  connectionFilter: string;
+  projectFilter: string;
+  onClearScope: () => void;
+  restored?: DirectoryVisit;
+}
 
-export function DependencyDirectory({ revision, scope }: DirectoryProps) {
+export function DependencyDirectory({ revision, scope, accountId, connectionFilter, projectFilter, onClearScope, restored }: DirectoryProps) {
   const state = useProjectMaps(revision);
-  const [env, setEnv] = useState('production');
-  const [search, setSearch] = useState('');
-  const [group, setGroup] = useState('all');
+  const { user } = useAuth();
+  const directory = useContext(DirectoryContext);
+  const key = useId();
+  const [env, setEnv] = useState(restored?.env ?? 'production');
+  const [search, setSearch] = useState(restored?.search ?? '');
+  const [group, setGroup] = useState(restored?.group ?? 'all');
+  const searchBox = useRef<HTMLInputElement>(null);
+  const origin = useRef<HTMLAnchorElement>(null);
+  const focusPending = useRef(!!restored);
+  useLayoutEffect(() => {
+    if (!focusPending.current || state.loading || !state.projects.length) return;
+    focusPending.current = false;
+    origin.current?.focus({ preventScroll: true });
+    origin.current?.scrollIntoView({ block: 'nearest' });
+  }, [state.loading, state.projects]);
+
+  function clearFilters() {
+    setSearch('');
+    setGroup('all');
+    setEnv('production');
+    onClearScope();
+    searchBox.current?.focus();
+  }
   if (!state.permitted) return null;
   if (state.loading) return <p role="status">Reading saved connections…</p>;
   if (state.error || state.outOfDate) return <p role="status" className="workspace-note">
@@ -41,7 +71,8 @@ export function DependencyDirectory({ revision, scope }: DirectoryProps) {
     return [p.name, p.framework, ...serviceNames(p, env), ...possiblePeers(p, env, projects).map(peer => peer.name), ...storesIn(p, env).flatMap(s => [s.name, s.product, s.kind])]
       .some(v => v?.toLowerCase().includes(needle));
   });
-  const available = projects.filter(p => p.storageState === 'observed').length;
+  const incomplete = projects.filter(p => p.storageState !== 'observed').length;
+  const filtered = group !== 'all' || search !== '' || env !== 'production' || !!projectFilter || !!connectionFilter;
   const count = projects.filter(p => hasDB(p) && p.storageState === 'observed').length;
   return (
     <section className="map-directory" aria-label="Project connections">
@@ -54,19 +85,31 @@ export function DependencyDirectory({ revision, scope }: DirectoryProps) {
           <option value="other">Without a reported link</option>
           <option value="incomplete">Incomplete checks</option>
         </select></label>
-        <label>Find a project or service<input type="search" value={search} onChange={e => setSearch(e.target.value)} placeholder="Project, service or store" className="input" /></label>
+        <label>Find a project or service<input ref={searchBox} type="search" value={search} onChange={e => setSearch(e.target.value)} placeholder="Name or store" className="input" /></label>
       </div>
-      <p className="workspace-note" role="status">Showing {visible.length} of {projects.length} projects · {count} with a database link at last check
-        {available < projects.length && ' · ' + (projects.length - available) + (projects.length - available === 1 ? ' incomplete storage check' : ' incomplete storage checks')}
-      </p>
+      <div className="map-summary">
+        <p className="workspace-note" role="status">
+          <strong>{visible.length ? `Showing ${visible.length} of ${projects.length} ${projects.length === 1 ? 'project' : 'projects'}` : 'No matching projects'}</strong>
+          {' · '}{count} of {projects.length} with a database link at last check
+          {incomplete > 0 && <> · {incomplete} incomplete storage {incomplete === 1 ? 'check' : 'checks'}</>}
+        </p>
+        {incomplete > 0 && group !== 'incomplete' && !search && <button type="button" className="hud-btn"
+          onClick={() => { setGroup('incomplete'); searchBox.current?.focus(); }}>Review incomplete checks</button>}
+        {filtered && <button type="button" className="hud-btn" onClick={clearFilters}>Clear filters</button>}
+      </div>
       {state.failed && <p role="status" className="map-warning">The latest sync failed. These are retained observations.</p>}
       {env !== 'production' && <p className="workspace-note">Service and source details are available for production. Storage links are filtered by environment.</p>}
-      <div className="map-table">
+      {visible.length > 0 && <div className="map-table">
         <div className="map-columns" aria-hidden="true"><span>Project</span><span>Services</span><span>Database</span><span>Other stores</span><span /></div>
         {visible.map(p => {
           const services = serviceNames(p, env);
           const other = storesIn(p, env).filter(s => !database(s));
-          return <Link key={p.projectId} to={connectionURL(p.flowId, env)} className="map-columns map-record">
+          return <Link key={p.projectId} to={connectionURL(p.flowId, env)} className="map-columns map-record"
+            ref={p.projectId === restored?.projectId ? origin : undefined}
+            state={{ directoryKey: key }} onClick={event => {
+              if (!user || !revision || event.button !== 0 || event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
+              directory?.remember({ key, owner: user.sub, revision, accountId, projectId: p.projectId, connectionFilter, projectFilter, env, group, search });
+            }}>
             <span><strong>{p.name}</strong><small>{p.framework || (p.productionId ? 'Vercel' : 'No production deployment')}</small></span>
             <span><span className="map-cell-heading">Services</span>
               {services.length ? services.join(' · ') : env !== 'production' ? 'Production only' : p.serviceState === 'application' ? 'Application' : 'Not reported'}
@@ -82,8 +125,7 @@ export function DependencyDirectory({ revision, scope }: DirectoryProps) {
             <span className="map-view-action">View map →</span>
           </Link>;
         })}
-      </div>
-      {!visible.length && <button type="button" className="hud-btn" onClick={() => { setSearch(''); setGroup('all'); }}>Clear filters</button>}
+      </div>}
       <p className="workspace-note">Vercel reports configured store links. External databases may be absent from this list. File storage is listed separately.</p>
     </section>
   );
@@ -167,12 +209,13 @@ interface Props { project: ProjectMap; projects: ProjectMap[]; initialEnvironmen
 export default function DependencyMap({ project, projects, initialEnvironment, failed }: Props) {
   const options = targets(project);
   const [params, setParams] = useSearchParams();
+  const { state } = useLocation();
   const env = initialEnvironment && /^[a-zA-Z0-9_-]{1,64}$/.test(initialEnvironment) ? initialEnvironment : 'production';
   if (!options.includes(env)) options.push(env);
   function changeEnvironment(value: string) {
     const next = new URLSearchParams(params);
     next.set('target', value);
-    setParams(next, { replace: true });
+    setParams(next, { replace: true, state });
   }
   const nodes = buildNodes(project, env, projects);
   const [picked, pick] = useState('');
@@ -200,14 +243,14 @@ export default function DependencyMap({ project, projects, initialEnvironment, f
       {otherTargets.length > 0 && <span>Linked elsewhere · {otherTargets.map(s => s.name + ' (' + s.environments.join(', ') + ')').join(' · ')}</span>}
     </div>
     {env !== 'production' && <p className="workspace-note">This environment shows its own store bindings. Service and source details are available for production only.</p>}
-    {env === 'production' && !project.productionId && <p>No production deployment reported. Service relationships are unknown.</p>}
+    {env === 'production' && !project.productionId && <p className="workspace-note">No production deployment reported. Service relationships are unknown.</p>}
     {env === 'production' && project.productionId && !review && project.serviceState === 'application' &&
       <p className="workspace-note">Vercel reported the application deployment without a component list. No reviewed service paths are available for this release.</p>}
     <Diagram nodes={nodes} selected={node.id} onSelect={pick} />
     <div className="map-inspector" aria-live="polite">
       <div><strong>{parent ? parent.name + ' → ' : ''}{node.name}</strong>
         <p>{node.detail}</p>
-        {node.peer && <Link to={connectionURL(node.peer.flowId, 'production')}>
+        {node.peer && <Link state={state} to={connectionURL(node.peer.flowId, 'production')}>
           {node.peerCheck ? 'Inspect verified destination' : 'Inspect possible destination'} · {node.peer.name} →
         </Link>}
       </div>
@@ -221,7 +264,7 @@ export default function DependencyMap({ project, projects, initialEnvironment, f
       {callers.map(c => {
         const check = peerCheckFor(c, project);
         return <span key={c.projectId}>
-          <Link to={connectionURL(c.flowId, env)}>{c.name} →</Link>
+          <Link state={state} to={connectionURL(c.flowId, env)}>{c.name} →</Link>
           {check ? ' Verified on ' + new Date(check.checkedAt).toLocaleString() : ' Unverified destination'}
         </span>;
       })}

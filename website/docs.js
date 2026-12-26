@@ -64,11 +64,19 @@ function applyTheme(value) {
   document.documentElement.dataset.docTheme = value;
   theme.setAttribute('aria-label',value === 'dark' ? 'Use light theme' : 'Use dark theme');
 }
-try { if (localStorage.getItem('cooker-doc-theme') === 'dark') applyTheme('dark'); } catch { /* Preference storage is optional. */ }
+function readTheme() {
+  let value;
+  try { value = localStorage.getItem('cooker-site-theme') || localStorage.getItem('cooker-doc-theme'); }
+  catch { /* Preference storage is optional. */ }
+  const fallback = matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+  applyTheme(value === 'light' || value === 'dark' ? value : fallback);
+}
+readTheme();
+window.addEventListener('pageshow', event => { if (event.persisted) readTheme(); });
 theme.addEventListener('click',() => {
   const value = document.documentElement.dataset.docTheme === 'dark' ? 'light' : 'dark';
   applyTheme(value);
-  try { localStorage.setItem('cooker-doc-theme',value); } catch { /* Theme still works this visit. */ }
+  try { localStorage.setItem('cooker-site-theme',value); } catch { /* Theme still works this visit. */ }
 });
 function searchDocs() {
   const words = search.value.toLowerCase().trim().split(/\s+/).filter(Boolean);

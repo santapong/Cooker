@@ -13,19 +13,21 @@ import VercelLandingPublish from './VercelLandingPublish';
 import VercelCoverage from './VercelCoverage';
 import IntegrationAccess from '../catalog/IntegrationAccess';
 import { DependencyDirectory } from '../catalog/DependencyMap';
+import { useDirectoryVisit } from '../catalog/connectionReturn';
 import './vercel.css';
 
 export default function VercelDeployments() {
-  const admin = useAuth().user?.roles.includes('admin');
+  const { user } = useAuth();
+  const admin = user?.roles.includes('admin');
   const [snapshot, setSnapshot] = useState<VercelSnapshot | null>(null);
   const [error, setError] = useState('');
   const [loading, setLoading] = useState(true);
   const [busy, setBusy] = useState('');
-  const [connectionFilter, setConnectionFilter] = useState('');
-  const [projectFilter, setProjectFilter] = useState('');
+  const [selection, setSelection] = useState<{ connectionFilter: string; projectFilter: string }>();
   const [params, setParams] = useSearchParams();
   const connectionsOpen = params.get('view') === 'connections';
   function showConnections(open: boolean) {
+    setSelection({ connectionFilter, projectFilter });
     const next = new URLSearchParams(params);
     if (open) next.set('view', 'connections');
     else next.delete('view');
@@ -68,6 +70,12 @@ export default function VercelDeployments() {
   }
   const connections = snapshot?.connections ?? [];
   const workstation = connections.find((connection) => connection.workstationCli);
+  const visit = useDirectoryVisit(workstation?.lastSuccessAt);
+  const restored = connectionsOpen && visit && workstation && visit.accountId === workstation.identity.id &&
+    workstation.projectIds.includes(visit.projectId) &&
+    (!visit.connectionFilter || visit.connectionFilter === workstation.id) &&
+    (!visit.projectFilter || visit.projectFilter === workstation.id + ':' + visit.projectId) ? visit : undefined;
+  const { connectionFilter = '', projectFilter = '' } = selection ?? restored ?? {};
   const tokenConnections = connections.filter((connection) => !connection.workstationCli);
   const projects = (snapshot?.projects ?? []).filter((project) => !connectionFilter || project.connectionId === connectionFilter);
   const deployments = (snapshot?.deployments ?? []).filter((deployment) => (!connectionFilter || deployment.connectionId === connectionFilter) && (!projectFilter || `${deployment.connectionId}:${deployment.projectId}` === projectFilter));
@@ -95,7 +103,10 @@ export default function VercelDeployments() {
           <button type="button" className="hud-btn" aria-pressed={connectionsOpen} onClick={() => showConnections(true)}>Service connections</button>
         </div>}
         {admin && connectionsOpen ? (
-          <DependencyDirectory revision={workstation.lastSuccessAt}
+          <DependencyDirectory key={JSON.stringify([user?.sub, workstation.identity.id, workstation.lastSuccessAt])}
+            revision={workstation.lastSuccessAt} accountId={workstation.identity.id} restored={restored}
+            connectionFilter={connectionFilter} projectFilter={projectFilter}
+            onClearScope={() => setSelection({ connectionFilter: '', projectFilter: '' })}
             scope={workstation.projectIds.filter(id => !projectFilter || projectFilter === workstation.id + ':' + id)} />
         ) : <div className="vercel-project-cards">
           {projects.filter((project) => project.connectionId === workstation.id && workstation.projectIds.includes(project.id)
@@ -113,8 +124,8 @@ export default function VercelDeployments() {
         </div>}
       </section>}
       <div className="vercel-filters">
-        <Field label="Vercel account or team"><Select value={connectionFilter} onChange={(e) => { setConnectionFilter(e.target.value); setProjectFilter(''); }} options={[{ value: '', label: 'All connections' }, ...connections.map((connection) => ({ value: connection.id, label: connection.name }))]} /></Field>
-        <Field label="Vercel project"><Select value={projectFilter} onChange={(e) => setProjectFilter(e.target.value)} options={[{ value: '', label: 'All selected projects' }, ...projects.map((project) => ({ value: `${project.connectionId}:${project.id}`, label: `${project.name}${connectionFilter ? '' : ` · ${connections.find((connection) => connection.id === project.connectionId)?.name ?? project.connectionId}`}` }))]} /></Field>
+        <Field label="Vercel account or team"><Select value={connectionFilter} onChange={(e) => setSelection({ connectionFilter: e.target.value, projectFilter: '' })} options={[{ value: '', label: 'All connections' }, ...connections.map((connection) => ({ value: connection.id, label: connection.name }))]} /></Field>
+        <Field label="Vercel project"><Select value={projectFilter} onChange={(e) => setSelection({ connectionFilter, projectFilter: e.target.value })} options={[{ value: '', label: 'All selected projects' }, ...projects.map((project) => ({ value: `${project.connectionId}:${project.id}`, label: `${project.name}${connectionFilter ? '' : ` · ${connections.find((connection) => connection.id === project.connectionId)?.name ?? project.connectionId}`}` }))]} /></Field>
       </div>
       {deployments.length > 4 && <a className="vercel-sync-jump" href="#vercel-sync-details">Jump to connection and sync details</a>}
       <ul className="vercel-history" aria-label="Vercel deployment history">

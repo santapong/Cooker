@@ -20,62 +20,213 @@ mobileMenu.addEventListener('click', event => { if (event.target.closest('a')) c
 document.addEventListener('keydown', event => { if (event.key === 'Escape' && !mobileMenu.hidden) closeMenu(true); });
 window.matchMedia('(min-width: 801px)').addEventListener('change', event => { if (event.matches) closeMenu(); });
 
+const themeButton = document.querySelector('#theme-toggle');
+const scheme = matchMedia('(prefers-color-scheme: light)');
+let chosenTheme;
+function readTheme() {
+  try {
+    const value = localStorage.getItem('cooker-site-theme');
+    chosenTheme = value === 'light' || value === 'dark' ? value : undefined;
+  } catch { /* Storage is optional. */ }
+  applyTheme();
+}
+function applyTheme() {
+  const light = chosenTheme ? chosenTheme === 'light' : scheme.matches;
+  document.documentElement.dataset.theme = light ? 'light' : 'dark';
+  document.querySelector('meta[name="theme-color"]').content = light ? '#f7f3ec' : '#0b0b0c';
+  const label = light ? 'Use dark theme' : 'Use light theme';
+  themeButton.title = label;
+  themeButton.setAttribute('aria-label', label);
+  themeButton.querySelector('use').setAttribute('href', light ? '#i-moon' : '#i-sun');
+}
+themeButton.addEventListener('click', () => {
+  chosenTheme = document.documentElement.dataset.theme === 'light' ? 'dark' : 'light';
+  applyTheme();
+  try { localStorage.setItem('cooker-site-theme', chosenTheme); } catch { /* Keep the in-page selection. */ }
+});
+scheme.addEventListener('change', applyTheme);
+window.addEventListener('pageshow', event => { if (event.persisted) readTheme(); });
+readTheme();
+
+// Illustrative dependencies only. Each edge comes from the same prerequisites
+// as the step list and inspector. Source is context for the six editable stages.
 const examples = {
   release: {
-    name: 'A reviewed release, with parallel checks.', summary: 'Push waits for both checks; deployment waits for review.',
-    selected: 'push', guide: '/docs#concepts',
+    title: 'Storefront release', kind: 'Sample run / #148', status: 'Waiting for review',
+    selected: 'review', guide: '/docs#concepts',
     nodes: [
-      { id:'source', name:'Source', type:'SOURCE', x:24, y:144, symbol:'⌘', kitchen:'THE RECIPE', text:'Start with the repository revision for this example. A reviewed Compose App separately pins its saved source to an exact commit.', waits:[] },
-      { id:'build', name:'Build image', type:'BUILD', x:210, y:144, symbol:'◇', kitchen:'PREPARATION', text:'Build the container image. Both check branches depend on a successful build.', waits:['source'] },
-      { id:'unit', name:'Unit tests', type:'TEST', x:402, y:44, symbol:'↗', kitchen:'ONE STATION', text:'Run the configured test command. This branch can proceed independently of the smoke check after Build succeeds.', waits:['build'] },
-      { id:'smoke', name:'Smoke check', type:'TEST', x:402, y:244, symbol:'↘', kitchen:'ANOTHER STATION', text:'Run a separate configured check against the built image. Push must also wait for this branch to succeed.', waits:['build'] },
-      { id:'push', name:'Push image', type:'PUSH', x:600, y:144, symbol:'↑', kitchen:'THE PLATING STATION', text:'Both test branches must succeed before the image is published to the configured registry. This is an all-prerequisites join, not a choice between branches.', waits:['unit','smoke'] },
-      { id:'review', name:'Review', type:'APPROVAL', x:800, y:144, symbol:'◇', kitchen:'THE PASS', text:'A human review gate follows publication. Adding an approval stage and actually recording approval are separate actions.', waits:['push'] },
-      { id:'deploy', name:'Deploy', type:'DEPLOY', x:1000, y:144, symbol:'↗', kitchen:'SERVICE', text:'After the required approval, the configured adapter handles deployment. A completed stage and ongoing application health are separate observations.', waits:['review'] },
+      { id: 'source', name: 'Source', icon: 'branch', state: 'main', waits: [],
+        text: 'This example starts from a revision on main. A real release should identify the exact commit that produced the image.' },
+      { id: 'build', name: 'Build image', icon: 'cube', state: 'Passed', waits: ['source'],
+        text: 'The image is built once. Checkout tests and API tests can now run in parallel.' },
+      { id: 'checkout', name: 'Checkout tests', icon: 'test', state: 'Passed', waits: ['build'],
+        text: 'The checkout flow passed. Push image also needs the API tests to pass.' },
+      { id: 'api', name: 'API tests', icon: 'test', state: 'Passed', waits: ['build'],
+        text: 'The API checks passed independently of checkout. Both branches feed Push image.' },
+      { id: 'push', name: 'Push image', icon: 'push', state: 'Passed', waits: ['checkout','api'],
+        text: 'Both checks passed. The image is now in the sample registry, ready for review.' },
+      { id: 'review', name: 'Review release', icon: 'review', state: 'Waiting', waits: ['push'],
+        text: 'Both checks passed. A reviewer must approve the image before it can deploy to staging.' },
+      { id: 'deploy', name: 'Deploy staging', icon: 'rocket', state: 'Blocked', waits: ['review'],
+        text: 'Deployment is blocked by Review release. After approval, the configured adapter can deploy the reviewed image.' },
     ],
-    edges:[['source','build','M172 182H210'],['build','unit','M358 170H378V82H402'],['build','smoke','M358 194H378V282H402'],['unit','push','M550 82H574V170H600'],['smoke','push','M550 282H584V194H600'],['push','review','M748 182H800'],['review','deploy','M948 182H1000']],
   },
   n8n: {
-    name:'An n8n stack, with explicit startup requirements.', summary:'Worker has three prerequisites: PostgreSQL, Redis and main.',
-    selected:'worker', guide:'/workspace#example/n8n',
-    nodes:[
-      { id:'postgres', name:'PostgreSQL', type:'SERVICE', x:120, y:44, symbol:'▱', kitchen:'A REQUIRED INGREDIENT', text:'The database is a prerequisite for both main and worker. Readiness comes from the example Compose health condition, not from this picture.', waits:[] },
-      { id:'redis', name:'Redis', type:'SERVICE', x:120, y:244, symbol:'▱', kitchen:'ANOTHER REQUIRED INGREDIENT', text:'The queue service is a prerequisite for both main and worker. The example uses existing images rather than Build and Push stages.', waits:[] },
-      { id:'main', name:'n8n main', type:'SERVICE', x:510, y:144, symbol:'◇', kitchen:'THE MAIN STATION', text:'Main starts after the PostgreSQL and Redis requirements in the Compose example are met. These arrows describe startup order, not runtime request traffic.', waits:['postgres','redis'] },
-      { id:'worker', name:'n8n worker', type:'SERVICE', x:960, y:144, symbol:'↗', kitchen:'THE JOIN', text:'Worker waits for all three incoming requirements: PostgreSQL, Redis and main. Crossing lines do not create extra dependencies. This preview does not start any service.', waits:['postgres','redis','main'] },
+    title: 'n8n queue stack', kind: 'Sample plan / Compose', status: 'Startup order',
+    selected: 'worker', guide: '/workspace#example/n8n',
+    nodes: [
+      { id: 'postgres', name: 'PostgreSQL', icon: 'db', state: 'Database', waits: [],
+        text: 'Both n8n services depend on the database. The Compose health check determines when it is ready.' },
+      { id: 'redis', name: 'Redis queue', icon: 'stack', state: 'Queue', waits: [],
+        text: 'Redis holds queued work. It can start independently of PostgreSQL.' },
+      { id: 'main', name: 'n8n main / web', icon: 'globe', state: 'Web service', waits: ['postgres','redis'],
+        text: 'Main starts after both data services are ready and completes migrations before the worker starts.' },
+      { id: 'worker', name: 'n8n worker', icon: 'terminal', state: 'Worker', waits: ['postgres','redis','main'],
+        text: 'The worker requires PostgreSQL, Redis and n8n main. These arrows show startup order. No services are running in this sample.' },
     ],
-    edges:[['postgres','main','M268 92H430V168H510'],['redis','main','M268 280H450V196H510'],['postgres','worker','M268 62H880V158H960'],['redis','worker','M268 310H900V210H960'],['main','worker','M658 182H960']],
   },
 };
 const graph = document.querySelector('#recipe-graph');
 const tabs = [...document.querySelectorAll('[data-example]')];
+const switchView = document.querySelector('.recipe-view');
 let activeExample = 'release';
+let listMode = false;
+
 function selectStep(id) {
   const example = examples[activeExample];
-  const node = example.nodes.find(item => item.id === id);
+  const node = example.nodes.find(n => n.id === id);
   if (!node) return;
   example.selected = id;
-  graph.querySelectorAll('.recipe-node').forEach(button => button.setAttribute('aria-pressed',String(button.dataset.step === id)));
-  graph.querySelectorAll('[data-edge-target]').forEach(path => path.classList.toggle('selected-edge',path.dataset.edgeTarget === id));
-  document.querySelector('#step-kind').textContent = `${node.type} / ${node.kitchen}`;
+  graph.querySelectorAll('[data-step]').forEach(button => {
+    const selected = button.dataset.step === id;
+    button.setAttribute('aria-pressed', String(selected));
+    if (selected) button.setAttribute('aria-describedby', 'step-description step-requires');
+    else button.removeAttribute('aria-describedby');
+  });
+  graph.querySelectorAll('[data-edge-target]').forEach(path => {
+    const selected = path.dataset.edgeTarget === id;
+    path.classList.toggle('selected-edge', selected);
+    path.setAttribute('marker-end', selected ? 'url(#recipe-selected-arrow)' : 'url(#recipe-arrow)');
+  });
+  document.querySelector('#step-kind').textContent = node.state;
   document.querySelector('#step-title').textContent = node.name;
   document.querySelector('#step-description').textContent = node.text;
-  document.querySelector('#step-requires').textContent = node.waits.length ? `Waits for all: ${node.waits.map(key => example.nodes.find(n => n.id === key).name).join(' + ')}` : 'No incoming requirements in this example.';
-  const guide = document.querySelector('#step-guide'); guide.href = example.guide;
-  guide.textContent = activeExample === 'release' ? 'Read the pipeline concepts ↗' : 'Inspect the n8n example ↗';
+  document.querySelector('#step-requires').textContent = requirements(node);
 }
+
+function requirements(node) {
+  const names = node.waits.map(id => examples[activeExample].nodes.find(n => n.id === id).name);
+  return names.length ? 'Requires ' + names.join(' + ') : 'No prerequisites';
+}
+
+// Position wires from measured button edges after resize, zoom and font loading.
+// The two direct dependencies of the n8n worker travel around the main service.
+function drawEdges() {
+  if (listMode) return;
+  const bounds = graph.getBoundingClientRect();
+  if (!bounds.width) return;
+  const vertical = getComputedStyle(graph).getPropertyValue('--vertical').trim() === '1';
+  for (const line of graph.querySelectorAll('[data-edge-target]')) {
+    const rect = key => graph.querySelector('[data-step="' + key + '"]').getBoundingClientRect();
+    const a = rect(line.dataset.from);
+    const b = rect(line.dataset.edgeTarget);
+    const bypass = line.dataset.edgeTarget === 'worker' && line.dataset.from !== 'main';
+    const side = line.dataset.from === 'postgres' ? -1 : 1;
+    let x, y, endX, endY, d;
+    if (vertical) {
+      x = a.left + a.width / 2 - bounds.left;
+      y = a.bottom - bounds.top;
+      endX = b.left + b.width / 2 - bounds.left;
+      endY = b.top - bounds.top - 3;
+      if (bypass) {
+        x += side * a.width * .31;
+        endX += side * b.width * .43;
+      } else if (Math.abs(x - endX) > 1 && a.width < b.width) {
+        endX += Math.sign(x - endX) * b.width * .18;
+      } else if (Math.abs(x - endX) > 1 && a.width > b.width) {
+        x += Math.sign(endX - x) * a.width * .18;
+      }
+      const mid = (y + endY) / 2;
+      d = 'M' + x + ' ' + y + ' C' + x + ' ' + mid + ' ' + endX + ' ' + mid + ' ' + endX + ' ' + endY;
+    } else {
+      x = a.right - bounds.left;
+      y = a.top + a.height / 2 - bounds.top;
+      endX = b.left - bounds.left - 3;
+      endY = b.top + b.height / 2 - bounds.top;
+      if (bypass) {
+        y += side * 21;
+        endX = b.left + b.width / 2 - bounds.left;
+        endY = (side < 0 ? b.top - 3 : b.bottom + 3) - bounds.top;
+        d = 'M' + x + ' ' + y + ' H' + (endX - 12) + ' Q' + endX + ' ' + y + ' ' + endX + ' ' + (y - side * 12) + ' V' + endY;
+      } else {
+        if (Math.abs(y - endY) > 1) {
+          const delta = Math.sign(endY - y) * 14;
+          if (line.dataset.edgeTarget === 'push' || line.dataset.edgeTarget === 'main') endY -= delta;
+          else y += delta;
+        }
+        const mid = (x + endX) / 2;
+        d = 'M' + x + ' ' + y + ' C' + mid + ' ' + y + ' ' + mid + ' ' + endY + ' ' + endX + ' ' + endY;
+      }
+    }
+    line.setAttribute('d', d);
+  }
+}
+const resize = new ResizeObserver(drawEdges);
+
 function setExample(key) {
-  const example = examples[key]; if (!example) return;
+  const example = examples[key];
   activeExample = key;
-  tabs.forEach(tab => { const selected = tab.dataset.example === key; tab.setAttribute('aria-selected',String(selected)); tab.tabIndex = selected ? 0 : -1; });
-  document.querySelector('#recipe-panel').setAttribute('aria-labelledby',`example-${key}`);
-  document.querySelector('#recipe-name').textContent = example.name;
-  document.querySelector('#recipe-summary').textContent = example.summary;
-  // Fixed, project-owned strings, never account/user input.
-  graph.innerHTML = `<svg class="recipe-edges" viewBox="0 0 1200 360" aria-hidden="true"><defs><marker id="recipe-arrow" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path d="M1 1L7 4L1 7" style="fill:none;stroke:#a3a39c;stroke-width:1.2"/></marker></defs>${example.edges.map(([source,target,path]) => `<path d="${path}" data-edge-target="${target}" marker-end="url(#recipe-arrow)"/>`).join('')}</svg>${example.nodes.map(node => `<button class="recipe-node" type="button" data-step="${node.id}" aria-pressed="false" style="left:${node.x}px;top:${node.y}px"><small>${node.type}</small><strong>${node.name}</strong><span class="recipe-symbol" aria-hidden="true">${node.symbol}</span></button>`).join('')}`;
-  graph.querySelectorAll('[data-step]').forEach(button => button.addEventListener('click',() => selectStep(button.dataset.step)));
-  graph.parentElement.scrollLeft = 0; selectStep(example.selected);
+  tabs.forEach(tab => {
+    const selected = tab.dataset.example === key;
+    tab.setAttribute('aria-selected',String(selected));
+    tab.tabIndex = selected ? 0 : -1;
+  });
+  document.querySelector('#recipe-panel').setAttribute('aria-labelledby','example-' + key);
+  document.querySelector('#recipe-kind').textContent = example.kind;
+  document.querySelector('#workflow-title').textContent = example.title;
+  document.querySelector('#recipe-state').textContent = example.status;
+  document.querySelectorAll('[data-editor]').forEach(link => { link.hidden = link.dataset.editor !== key; });
+  const guide = document.querySelector('#step-guide');
+  guide.href = example.guide;
+  guide.textContent = key === 'release' ? 'Pipeline guide ↗' : 'n8n guide ↗';
+  resize.disconnect();
+  graph.dataset.layout = key;
+  // Every string below belongs to the two static examples above.
+  const lines = example.nodes.flatMap(node => node.waits.map(from =>
+    `<path data-from="${from}" data-edge-target="${node.id}"/>`
+  ));
+  const cards = example.nodes.map(node =>
+    `<button class="recipe-node" type="button" data-step="${node.id}" aria-pressed="false">
+      <svg class="icon" aria-hidden="true"><use href="#i-${node.icon}"/></svg>
+      <strong>${node.name}</strong><span class="sample-state">${node.state}</span>
+      <span class="list-requires">${requirements(node)}</span>
+    </button>`
+  );
+  const arrow = id => `<marker id="${id}" markerUnits="userSpaceOnUse" markerWidth="11" markerHeight="14" refX="9" refY="7" orient="auto">
+    <path d="M2 1L9 7L2 13"/></marker>`;
+  graph.innerHTML = `<svg class="recipe-edges" aria-hidden="true">
+    <defs>${arrow('recipe-arrow')}${arrow('recipe-selected-arrow')}</defs>${lines.join('')}</svg>${cards.join('')}`;
+  graph.querySelectorAll('[data-step]').forEach(button => {
+    button.addEventListener('click',() => selectStep(button.dataset.step));
+    resize.observe(button);
+  });
+  resize.observe(graph);
+  selectStep(example.selected);
+  drawEdges();
 }
+switchView.addEventListener('click', () => {
+  listMode = !listMode;
+  graph.classList.toggle('is-list', listMode);
+  switchView.querySelector('span').textContent = listMode ? 'Graph' : 'Step list';
+  switchView.querySelector('use').setAttribute('href', listMode ? '#i-branch' : '#i-list');
+  drawEdges();
+});
+document.querySelector('.hero-actions .primary').addEventListener('click', () => {
+  if (activeExample !== 'release') setExample('release');
+  selectStep('review');
+  document.querySelector('#workflow').focus({ preventScroll: true });
+});
+
 tabs.forEach((tab,index) => {
   tab.addEventListener('click',() => setExample(tab.dataset.example));
   tab.addEventListener('keydown',event => {

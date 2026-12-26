@@ -96,11 +96,13 @@
 .vercel-sync-details:focus-visible { outline: var(--focus); outline-offset: 4px; }
 .cloud-inventory-section {
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   min-width: 0;
   gap: 20px;
   padding-top: 8px;
   scroll-margin-top: 20px;
 }
+.cloud-inventory-section > .form-error { overflow-wrap: anywhere; }
 .cloud-inventory-section > .workspace-section-head { margin: 0; flex-wrap: wrap; }
 .cloud-inventory-section:focus-visible { outline: var(--focus); outline-offset: 4px; }
 

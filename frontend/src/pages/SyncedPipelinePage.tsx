@@ -6,6 +6,7 @@ import { usePageHeading } from '../hooks/usePageHeading';
 import type { CatalogDeployment } from '../types/catalog';
 import { catalogAppHref, catalogHref } from '../utils/catalog';
 import { useProjectMaps } from '../components/catalog/useProjectMaps';
+import { useDirectoryVisit } from '../components/catalog/connectionReturn';
 import { connectionURL } from '../components/catalog/projectMap';
 import ProviderFlow from '../components/catalog/ProviderFlow';
 import { Freshness, SourceNotices } from '../components/catalog/CatalogShared';
@@ -20,6 +21,8 @@ export default function SyncedPipelinePage() {
   const [params, setParams] = useSearchParams();
   const navigate = useNavigate();
   const maps = useProjectMaps(detail?.pipeline.freshness?.observedAt, detail?.pipeline.management === 'vercel');
+  const visit = useDirectoryVisit(detail?.pipeline.freshness?.observedAt);
+  const returnState = visit && { directoryKey: visit.key };
   const selected = params.get('deployment') ?? '';
   const production = detail?.app?.productionDeployment;
   const candidates = [production, detail?.pipeline.latestDeployment, ...(detail?.deployments ?? [])];
@@ -47,10 +50,12 @@ export default function SyncedPipelinePage() {
           {detail && <Freshness freshness={detail.pipeline.freshness} unavailable={detail.pipeline.sourceUnavailable} />}
         </div>
         <div className="provider-picker">
+          {connections && visit && maps.projects.some(p => p.projectId === visit.projectId) &&
+            <Link to="/cloud?view=connections" state={returnState} replace>← Back to results</Link>}
           {connections && maps.projects.some(p => p.flowId === catalogId) && (
             <label className="field">Project
               <select aria-label="Switch project" className="input" value={catalogId} onChange={e =>
-                navigate(connectionURL(e.target.value, params.get('target') || 'production'))}>
+                navigate(connectionURL(e.target.value, params.get('target') || 'production'), { state: returnState })}>
                 {maps.projects.map(p => <option key={p.flowId} value={p.flowId}>{p.name}</option>)}
               </select>
             </label>

@@ -87,3 +87,25 @@
 .dag-phase-guide>small{display:block;margin-top:12px;font-size:.71rem;color:var(--muted);max-width:730px;line-height:1.8}
 .dag-large-example .dag-viewport{height:590px}
 @media(max-width:700px){.dag-demo-cards{grid-template-columns:1fr}.dag-demo-picker>span{flex-basis:100%}.dag-phase-guide{padding:16px}.dag-large-example .dag-viewport{height:560px}}
+
+/* The transformed canvas must not add its original, unscaled dimensions to the scroll range. */
+.dag-workspace:not(.dag-large-example)[data-direction="vertical"] #dag-space { overflow: clip; }
+
+/* Keep the first stage within reach on phones. Large examples retain phase navigation. */
+.dag-guide-toggle { display: none; }
+@media (max-width: 780px) {
+  #workspace-main:has(.dag-workspace:not(.dag-large-example)) { padding-inline: 14px; }
+}
+@media (max-width: 1024px) {
+  .page-heading:has(+ .dag-workspace[data-direction="vertical"]:not(.dag-large-example)) { margin-bottom: 8px; gap: 10px; }
+  .dag-workspace[data-direction="vertical"]:not(.dag-large-example) .dag-guide-toggle {
+    display: flex; align-items: center; justify-content: space-between; width: 100%; gap: 8px;
+    min-height: 44px; padding: 8px 0; margin-bottom: 8px; font: 550 .82rem/1.5 var(--body);
+    color: var(--accent); background: transparent; border: 0; text-align: start;
+  }
+  .dag-guide-toggle::after { content: "+"; font: 20px var(--mono); }
+  .dag-guide-toggle[aria-expanded=true]::after { content: "−"; }
+  .dag-workspace[data-direction="vertical"]:not(.dag-large-example) .dag-guide-toggle[aria-expanded=false] + #dag-guide { display: none; }
+  .dag-workspace[data-direction="vertical"]:not(.dag-large-example) .dag-commandbar { padding: 12px; gap: 12px; }
+  .dag-workspace[data-direction="vertical"]:not(.dag-large-example) .dag-toolbar { gap: 4px; }
+}
