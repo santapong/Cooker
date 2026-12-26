@@ -20,6 +20,10 @@ import (
 // use the workstation login. Refresh is manual, through the admin sync route.
 const workstationID = "workstation-cli"
 
+// The loopback CLI reads an explicit list on demand. Token connections
+// keep their own limit because they also run periodic background syncs.
+const maxWorkstationProjects = 21
+
 type workstationInventory struct {
 	team     string
 	projects []string
@@ -30,7 +34,7 @@ type workstationInventory struct {
 
 func (s *Service) ConfigureWorkstation(ctx context.Context, team string, ids []string) error {
 	if !s.available() || !validID(team) || !strings.HasPrefix(team, "team_") ||
-		len(ids) == 0 || len(ids) > MaxSelectedProjects {
+		len(ids) == 0 || len(ids) > maxWorkstationProjects {
 		return ErrInvalid
 	}
 	projects := slices.Clone(ids)

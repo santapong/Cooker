@@ -4,6 +4,7 @@ import (
 	"context"
 	"encoding/json"
 	"errors"
+	"fmt"
 	"io"
 	"net/url"
 	"strings"
@@ -130,5 +131,50 @@ func TestCLIRejectsMissingOrMismatchedProject(t *testing.T) {
 	var b limitedOutput
 	if _, err := b.Write(make([]byte, maxBodyBytes+1)); !errors.Is(err, io.ErrShortBuffer) || b.data.Len() != 0 {
 		t.Fatal("output limit did not apply")
+	}
+}
+
+func TestWorkstationProjectLimitIsIndependentOfTokenConnections(t *testing.T) {
+	ctx := context.Background()
+	service, _, token := newFixture(t, NewMemory())
+	ids := make([]string, 21)
+	for i := range ids {
+		ids[i] = fmt.Sprintf("prj_%02d", i)
+	}
+	if _, err := service.Update(ctx, token.ID, UpdateRequest{Version: token.Version, ProjectIDs: &ids}); !errors.Is(err, ErrInvalid) || !strings.Contains(err.Error(), "at most 20 projects") {
+		t.Fatalf("21 projects on a token connection: %v", err)
+	}
+	if err := service.ConfigureWorkstation(ctx, "team_ops", append(ids, "prj_extra")); !errors.Is(err, ErrInvalid) {
+		t.Fatalf("22 projects on the workstation: %v", err)
+	}
+	if err := service.ConfigureWorkstation(ctx, "team_ops", ids); err != nil {
+		t.Fatal(err)
+	}
+	if err := service.ConfigureWorkstation(ctx, "team_ops", ids[:20]); !errors.Is(err, ErrConflict) {
+		t.Fatal("scope change must still require disconnect")
+	}
+	seen := make(map[string]int)
+	service.workstation.get = func(_ context.Context, path string, out any) error {
+		u, err := url.Parse(path)
+		if err != nil || u.Query().Get("teamId") != "team_ops" {
+			t.Fatalf("unexpected scope: %s", path)
+		}
+		if strings.HasPrefix(u.Path, "/v9/projects/") {
+			id := strings.TrimPrefix(u.Path, "/v9/projects/")
+			return json.Unmarshal([]byte(fmt.Sprintf(`{"id":%q,"accountId":"team_ops","name":%q}`, id, id)), out)
+		}
+		if u.Path != "/v7/deployments" {
+			t.Fatalf("unexpected CLI path: %s", path)
+		}
+		seen[u.Query().Get("projectId")]++
+		return json.Unmarshal([]byte(`{"deployments":[],"pagination":{"count":0,"next":null}}`), out)
+	}
+	if c, err := service.Sync(ctx, workstationID, true); err != nil || c.SyncError != "" || c.LastSuccessAt == nil || len(seen) != len(ids) {
+		t.Fatalf("manual CLI sync: %v, %d projects", err, len(seen))
+	}
+	for _, id := range ids {
+		if seen[id] != 1 {
+			t.Fatalf("reads for %s: %d", id, seen[id])
+		}
 	}
 }

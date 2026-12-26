@@ -17,7 +17,8 @@ an exact local allowed origin and a configured operator account. Complete
 the initial account setup before enabling the CLI. Run the server as the
 same operating-system user who is already signed in to Vercel.
 
-Set these options on the server, with the intended team and project IDs.
+Configure one team and 1–21 explicit project IDs for the workstation CLI.
+Token connections in Settings retain a separate 20-project limit.
 
 ```text
 COOKER_ENV=production
