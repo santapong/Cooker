@@ -84,6 +84,7 @@ FROM alpine:3.24
 # Apply security revisions published after the base image was built.
 RUN apk upgrade --no-cache \
  && apk add --no-cache ca-certificates git docker-cli docker-cli-compose \
+      'busybox>=1.37.0-r35' 'busybox-binsh>=1.37.0-r35' 'ssl_client>=1.37.0-r35' \
  && docker compose version \
  && addgroup -g 65532 -S cooker \
  && adduser -u 65532 -S -G cooker -H -h /nonexistent cooker
