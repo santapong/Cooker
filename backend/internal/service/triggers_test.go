@@ -22,6 +22,21 @@ func triggerFixture() (*model.TriggerRule, model.VerifiedGitEvent) {
 	return rule, event
 }
 
+// The API accepts both the legacy appId and the explicit target fields.
+// OpenAPI can describe both forms but cannot compare two arbitrary IDs.
+func TestTriggerRuleAppIdentity(t *testing.T) {
+	rule, _ := triggerFixture()
+	rule.TargetKind = "app"
+	rule.TargetID = rule.AppID
+	if err := ValidateTriggerRule(rule); err != nil {
+		t.Fatalf("matching app IDs rejected: %v", err)
+	}
+	rule.TargetID = "another-app"
+	if err := ValidateTriggerRule(rule); err == nil {
+		t.Fatal("accepted conflicting appId and targetId")
+	}
+}
+
 func TestTriggerPatternsAndSourceBoundaries(t *testing.T) {
 	rule, event := triggerFixture()
 	rule.Match = "glob"
