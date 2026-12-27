@@ -1,14 +1,22 @@
 # 14 · API Reference
 
-> **Purpose:** the complete HTTP + WebSocket endpoint reference, generated from the authoritative route
-> table in `backend/internal/server/router.go`. **See also:** [02-backend.md](02-backend.md) for "how
-> the API is managed" (middleware, idempotency, rate limiting, error envelope).
+Use the [OpenAPI 3.1 contract](../openapi.yaml) for the versioned REST API. The tables below
+summarize common operations and selected system routes. The contract covers all registered
+`/api/v1` methods and paths, including routes that require a configured provider or local auth.
 
-> **On the OpenAPI spec:** [`../openapi.yaml`](../openapi.yaml) is a **hand-maintained** OpenAPI 3.1
-> spec that now covers **all** of these routes (kept in sync with `router.go`). It is not
-> auto-generated; the `swaggo/swag`-generated `backend/docs/api/swagger.*` annotates flagship
-> endpoints only. **`router.go` remains the source of truth** and both this page and `openapi.yaml`
-> mirror it.
+When adding a route, update its path parameters, request and response shapes, authorization
+and failure cases in the same change. Run the following from the repository root.
+
+```sh
+cd backend
+go test ./internal/server -run '^TestOpenAPIV1Routes$'
+```
+
+The [router test](../../backend/internal/server/openapi_test.go) compares the contract with the
+registered Gin routes in both directions and exercises access checks in memory. A match proves
+that the operation is documented. Use the handler tests to verify the payload and provider behavior.
+The [router](../../backend/internal/server/router.go) defines the routes. The generated Swagger
+files under `backend/docs/api` cover selected handlers.
 
 ## Conventions
 
@@ -25,10 +33,11 @@
 - **Extra gates:** ⏱️ = rate-limited (expensive route) · ♻️ = honors `Idempotency-Key` · 🔐 = additional
   fine-grained permission check (`RequirePermission`) · 🚦 = governance admission hook · ‡ = role
   enforced **in-handler**, not by route middleware.
-- **Error envelope:** failures return a flat `{"error": "<message>"}`. `404` for not-found, `409`
-  `{"error":"version conflict; refetch and retry"}` for optimistic-concurrency conflicts, `429` +
-  `Retry-After: 60` when rate-limited, `503` when a backend (secrets/store) is unconfigured.
-- **Audit:** every `/api/v1` route passes through the audit middleware.
+- Most errors include an `error` message. Check the operation for structured fields and empty
+  responses. On a version conflict, fetch the latest resource before retrying. For throttled
+  requests, use the returned `Retry-After` header when present.
+- The authenticated API group uses audit middleware. Method discovery, local signup and
+  sign-in are registered outside that group.
 
 ---
 
@@ -48,8 +57,8 @@
 |---|---|---|---|
 | GET | `/api/v1/auth/methods` | 🔓 | Which auth modes are enabled (OIDC / local) |
 | GET | `/api/v1/capabilities` | 🔑 | Optional-feature discovery (`{aiTriage}`) |
-| POST | `/api/v1/auth/local/signup` | 🔓 | Local-auth signup (only if local auth enabled) |
-| POST | `/api/v1/auth/local/signin` | 🔓 | Local-auth signin → JWT |
+| POST | `/api/v1/auth/local/signup` | 🔓 | Local email and password signup when allowed. The first account becomes admin. |
+| POST | `/api/v1/auth/local/signin` | 🔓 | Exchange email and password for a JWT, expiry and user details. |
 | GET | `/api/v1/auth/local/me` | 🔑 | Current local-auth user (only if local auth enabled) |
 
 ## Git provider webhooks
@@ -117,49 +126,49 @@ All 🔓 but **HMAC/token-verified** per provider; all ♻️ idempotent (`X-Git
 
 ## Docker
 
-> **Note:** image/container **list/inspect** handlers are placeholder stubs today (return empty/sample
-> data). The real Docker work happens in the build/push/deploy executor path — see
-> [05-extension-points.md](05-extension-points.md).
+Standalone Docker inventory lists return empty arrays in this build. The console inspection
+and mutation operations below return HTTP 501 for valid requests. Compose file operations
+and [pipeline execution](05-extension-points.md) follow separate paths.
 
 | Method | Path | Auth | Description |
 |---|---|---|---|
-| GET | `/api/v1/docker/images` | 🔑 | List images (stub) |
-| GET | `/api/v1/docker/images/:id` | 🔑 | Inspect image (stub) |
-| POST | `/api/v1/docker/images/build` | ✏️ ⏱️ | Build an image |
-| DELETE | `/api/v1/docker/images/:id` | 🛠️ | Remove an image |
-| GET | `/api/v1/docker/containers` | 🔑 | List containers |
-| POST | `/api/v1/docker/containers` | ✏️ | Create a container |
-| POST | `/api/v1/docker/containers/:id/stop` | ✏️ | Stop a container |
-| DELETE | `/api/v1/docker/containers/:id` | 🛠️ | Remove a container |
-| GET | `/api/v1/docker/containers/:id/logs` | 🔑 | Container logs |
+| GET | `/api/v1/docker/images` | 🔑 | List images (empty list) |
+| GET | `/api/v1/docker/images/:id` | 🔑 | Inspect image (501) |
+| POST | `/api/v1/docker/images/build` | ✏️ ⏱️ | Build an image (501) |
+| DELETE | `/api/v1/docker/images/:id` | 🛠️ | Remove an image (501) |
+| GET | `/api/v1/docker/containers` | 🔑 | List containers (empty list) |
+| POST | `/api/v1/docker/containers` | ✏️ | Create a container (501) |
+| POST | `/api/v1/docker/containers/:id/stop` | ✏️ | Stop a container (501) |
+| DELETE | `/api/v1/docker/containers/:id` | 🛠️ | Remove a container (501) |
+| GET | `/api/v1/docker/containers/:id/logs` | 🔑 | Container logs (501) |
 | POST | `/api/v1/docker/compose/parse` | 🔑 | Parse a compose file → topology graph |
 | PUT | `/api/v1/docker/compose/services/:name` | ✏️ | Update a compose service |
-| GET | `/api/v1/docker/networks` | 🔑 | List networks |
-| POST | `/api/v1/docker/networks` | ✏️ | Create network |
-| GET | `/api/v1/docker/networks/:id` | 🔑 | Get network |
-| DELETE | `/api/v1/docker/networks/:id` | 🛠️ | Delete network |
-| POST | `/api/v1/docker/networks/:id/connect` | ✏️ | Connect a container to a network |
-| GET | `/api/v1/docker/volumes` | 🔑 | List volumes |
-| POST | `/api/v1/docker/volumes` | ✏️ | Create volume |
-| GET | `/api/v1/docker/volumes/:name` | 🔑 | Get volume |
-| DELETE | `/api/v1/docker/volumes/:name` | 🛠️ | Delete volume |
+| GET | `/api/v1/docker/networks` | 🔑 | List networks (empty list) |
+| POST | `/api/v1/docker/networks` | ✏️ | Create network (501) |
+| GET | `/api/v1/docker/networks/:id` | 🔑 | Get network (501) |
+| DELETE | `/api/v1/docker/networks/:id` | 🛠️ | Delete network (501) |
+| POST | `/api/v1/docker/networks/:id/connect` | ✏️ | Connect a container to a network (501) |
+| GET | `/api/v1/docker/volumes` | 🔑 | List volumes (empty list) |
+| POST | `/api/v1/docker/volumes` | ✏️ | Create volume (501) |
+| GET | `/api/v1/docker/volumes/:name` | 🔑 | Get volume (501) |
+| DELETE | `/api/v1/docker/volumes/:name` | 🛠️ | Delete volume (501) |
 
 ## Kubernetes
 
-> **Note:** these handlers are placeholder stubs today (return empty/sample data). Actual cluster
-> deploys go through the `clientgo`/`kubectl` deployer in the executor path; live watch streams over the
-> WebSocket channel below.
+Reads use the configured cluster client and require an operator or admin. The four console
+writes below return HTTP 501 for valid requests. Pipeline deployment adapters have their own
+execution path and permissions.
 
 | Method | Path | Auth | Description |
 |---|---|---|---|
-| GET | `/api/v1/kubernetes/namespaces` | 🔑 | List namespaces (stub) |
-| GET | `/api/v1/kubernetes/workloads` | 🔑 | List workloads `?namespace=` (stub) |
-| GET | `/api/v1/kubernetes/workloads/:ns/:kind/:name` | 🔑 | Get a workload (stub) |
-| POST | `/api/v1/kubernetes/workloads/:ns/:kind/:name/scale` | ✏️ | Scale a workload |
-| POST | `/api/v1/kubernetes/workloads/:ns/:kind/:name/restart` | ✏️ | Rolling restart |
-| GET | `/api/v1/kubernetes/pods/:ns/:name/logs` | 🔑 | Pod logs |
-| POST | `/api/v1/kubernetes/apply` | ✏️ | Apply a manifest |
-| DELETE | `/api/v1/kubernetes/:ns/:kind/:name` | 🛠️ | Delete a resource |
+| GET | `/api/v1/kubernetes/namespaces` | ✏️ | List namespaces |
+| GET | `/api/v1/kubernetes/workloads` | ✏️ | List workloads `?namespace=` |
+| GET | `/api/v1/kubernetes/workloads/:ns/:kind/:name` | ✏️ | Get a workload |
+| POST | `/api/v1/kubernetes/workloads/:ns/:kind/:name/scale` | ✏️ | Scale a workload (501) |
+| POST | `/api/v1/kubernetes/workloads/:ns/:kind/:name/restart` | ✏️ | Rolling restart (501) |
+| GET | `/api/v1/kubernetes/pods/:ns/:name/logs` | ✏️ | Pod logs |
+| POST | `/api/v1/kubernetes/apply` | ✏️ | Apply a manifest (501) |
+| DELETE | `/api/v1/kubernetes/:ns/:kind/:name` | 🛠️ | Delete a resource (501) |
 
 ## Registry
 
@@ -194,8 +203,8 @@ All 🔓 but **HMAC/token-verified** per provider; all ♻️ idempotent (`X-Git
 | Method | Path | Auth | Description |
 |---|---|---|---|
 | GET | `/api/v1/settings/registries` | 🔑 | List registry configs |
-| POST | `/api/v1/settings/registries` | 🛠️ | Add registry config |
-| DELETE | `/api/v1/settings/registries/:id` | 🛠️ | Delete registry config |
+| POST | `/api/v1/settings/registries` | 🛡️ | Add registry config |
+| DELETE | `/api/v1/settings/registries/:id` | 🛡️ | Delete registry config |
 | GET | `/api/v1/settings/clusters` | 🔑 | List cluster configs |
 | POST | `/api/v1/settings/clusters` | 🛠️ | Add cluster config |
 | POST | `/api/v1/settings/secrets/test` | 🛡️ | Probe secrets-backend connectivity (reveals backend kind + reachability only, never values) |
@@ -244,24 +253,18 @@ First obtain a single-use 60s ticket, then connect with `?ticket=<value>` (see
 
 ---
 
-## Summary by area
+## Trace a project without starting a deployment
 
-| Area | Routes | Notes |
-|---|---|---|
-| Health/version/metrics | 5 | All public |
-| Auth | 4 | OIDC + optional local |
-| Webhooks | 4 | HMAC-verified, idempotent |
-| Pipelines & runs | 18 | Core surface + run diff + triage + analytics |
-| Apps | 11 | Build→push→deploy + webhook + detect-build + history/rollback/drift |
-| Environments & secrets | 8 | Secret reveal/promote gated 🛡️ |
-| Docker | 20 | List/inspect are stubs |
-| Kubernetes | 8 | Stubs; real deploy via executor |
-| Registry | 6 | OCI distribution reads + push/pull |
-| Hosts | 5 | |
-| Templates + Settings | 7 | |
-| Admin catalogs | 13 | All 🛡️ |
-| WebSocket | 6 | Ticket-gated |
+1. Read `GET /api/v1/integrations/vercel`. Use the selected connection and the supplied
+   `catalogPipelineId` to identify the project. Saved inventory can predate the most recent attempt.
+2. Open `GET /api/v1/catalog/pipelines/{id}`. Check `management`, `capabilities` and `freshness`.
+   A provider flow is an inspection view. Use a native pipeline ID for execution.
+3. An administrator can compare `GET /api/v1/admin/integrations/vercel/dependencies` with the
+   same observation time and production deployment. Service evidence and storage bindings can
+   have different timestamps. `GET /api/v1/admin/system/storage` describes Cooker's own store.
+4. For a native workflow, read `GET /api/v1/pipelines/{id}/runs/{runId}/stage-approvals`.
+   Deciding a gate requires an approver or admin. Inspect the returned gate and the final run
+   state separately.
 
----
-
-> _Verified against `main` @ `dd93402` on 2026-05-30. If you change the described behaviour, update this chapter in the same PR._
+A manual Vercel refresh changes Cooker's saved inventory. Check the returned connection's
+`lastSuccessAt`, `syncError` and `retryAt` before interpreting a 200 response as a fresh observation.
